@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영종도 역사와 현재 디지털 아카이브 (24개 거점)</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Pretendard', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+    }
+    #archiveApp {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .welcome-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-items: safe center;
+      overflow-y: auto;
+      padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+      color: #ffffff;
+      background:
+        linear-gradient(110deg, rgba(7, 20, 35, 0.88) 0%, rgba(12, 35, 55, 0.74) 52%, rgba(8, 24, 40, 0.46) 100%),
+        url("images/yeongjongdaegyo.png") center 48% / cover no-repeat,
+        #10283d;
+      transition: opacity 650ms cubic-bezier(0.22, 0.61, 0.36, 1),
+        transform 650ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    }
+    .welcome-screen[hidden] { display: none; }
+    .welcome-screen.is-exiting {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-6vw);
+    }
+    .welcome-content {
+      width: min(100%, 820px);
+      padding: clamp(8px, 3vw, 28px) 0;
+    }
+    .welcome-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      color: #d7e9f4;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+    }
+    .welcome-kicker::before {
+      width: 28px;
+      height: 1px;
+      background: #f4c77b;
+      content: "";
+    }
+    .welcome-title {
+      max-width: 760px;
+      font-size: clamp(38px, 7vw, 72px);
+      font-weight: 800;
+      letter-spacing: -0.065em;
+      line-height: 1.16;
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+    .welcome-description {
+      max-width: 580px;
+      margin-top: 22px;
+      color: #e2eaf0;
+      font-size: clamp(15px, 2vw, 18px);
+      line-height: 1.8;
+      word-break: keep-all;
+    }
+    .welcome-guide {
+      margin-top: 28px;
+    }
+    .welcome-guide-title {
+      margin-bottom: 12px;
+      color: #f5c779;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .welcome-guide-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 0;
+      list-style: none;
+    }
+    .welcome-guide-list li {
+      display: flex;
+      gap: 12px;
+      min-height: 78px;
+      padding: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      background: rgba(8, 24, 40, 0.38);
+      backdrop-filter: blur(8px);
+    }
+    .welcome-guide-number {
+      flex: 0 0 auto;
+      color: #f5c779;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .welcome-guide-list strong,
+    .welcome-guide-list small {
+      display: block;
+    }
+    .welcome-guide-list strong {
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .welcome-guide-list small {
+      color: #d7e2ea;
+      font-size: 11px;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .enter-button {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 6px;
+      background: #f5c779;
+      color: #172b3b;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+      touch-action: manipulation;
+    }
+    .enter-button:hover {
+      background: #ffda98;
+      transform: translateY(-2px);
+    }
+    .enter-button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 4px;
+    }
+    .project-intro-button {
+      min-height: 44px;
+      padding: 0 15px;
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 6px;
+      background: rgba(8, 24, 40, 0.28);
+      color: #ffffff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+      touch-action: manipulation;
+    }
+    .project-intro-button:hover {
+      border-color: #f5c779;
+      background: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .project-intro-button:active { transform: scale(0.98); }
+    .project-intro-button:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 4px;
+    }
+    .project-modal:not([open]) { display: none; }
+    .project-modal[open] {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      place-items: safe center;
+      overflow-y: auto;
+      margin: 0;
+      padding: 24px;
+      border: 0;
+      background: transparent;
+      color: #1e293b;
+    }
+    .project-modal::backdrop {
+      background: rgba(7, 20, 35, 0.74);
+      backdrop-filter: blur(5px);
+    }
+    .project-modal-card {
+      position: relative;
+      width: min(100%, 600px);
+      padding: clamp(30px, 6vw, 48px);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 14px;
+      background: #ffffff;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+    }
+    .project-modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 50%;
+      background: #f8fafc;
+      color: #334155;
+      font: inherit;
+      font-size: 23px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+    .project-modal-close:hover {
+      background: #e2e8f0;
+      transform: rotate(90deg);
+    }
+    .project-modal-close:focus-visible {
+      outline: 3px solid #0284c7;
+      outline-offset: 3px;
+    }
+    .project-modal-kicker {
+      margin-bottom: 12px;
+      color: #0369a1;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+    }
+    .project-modal-title {
+      max-width: 470px;
+      margin-bottom: 20px;
+      color: #0f172a;
+      font-size: clamp(25px, 5vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.045em;
+      line-height: 1.3;
+      word-break: keep-all;
+    }
+    .project-modal-description {
+      color: #475569;
+      font-size: 15px;
+      line-height: 1.85;
+      word-break: keep-all;
+    }
+    .project-journey {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      margin: 26px 0 18px;
+    }
+    .project-journey::before {
+      position: absolute;
+      top: 17px;
+      right: 16.5%;
+      left: 16.5%;
+      border-top: 2px dashed #cbd5e1;
+      content: "";
+    }
+    .project-journey-tab {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      padding: 0 4px;
+      border: 0;
+      background: transparent;
+      color: #64748b;
+      font: inherit;
+      cursor: pointer;
+    }
+    .project-journey-pin {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      border: 4px solid #ffffff;
+      border-radius: 50%;
+      background: #e2e8f0;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 800;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease,
+        color 0.18s ease, transform 0.18s ease;
+    }
+    .project-journey-tab:hover .project-journey-pin {
+      box-shadow: 0 0 0 3px #bfdbfe;
+      transform: translateY(-2px);
+    }
+    .project-journey-tab[aria-selected="true"] {
+      color: #075985;
+      font-weight: 800;
+    }
+    .project-journey-tab[aria-selected="true"] .project-journey-pin {
+      background: #0284c7;
+      box-shadow: 0 0 0 4px #dbeafe;
+      color: #ffffff;
+      transform: scale(1.08);
+    }
+    .project-journey-tab:focus-visible {
+      border-radius: 6px;
+      outline: 3px solid #0284c7;
+      outline-offset: 3px;
+    }
+    .project-journey-label {
+      max-width: 130px;
+      font-size: 11px;
+      line-height: 1.35;
+      text-align: center;
+      word-break: keep-all;
+    }
+    .project-journey-panel {
+      min-height: 190px;
+      padding: 20px;
+      border: 1px solid #e2e8f0;
+      border-left: 3px solid #0284c7;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+    .project-journey-panel h3 {
+      margin-bottom: 7px;
+      color: #0f172a;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .project-journey-panel p {
+      color: #475569;
+      font-size: 13px;
+      line-height: 1.7;
+      word-break: keep-all;
+    }
+    .project-keywords {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding: 0;
+      list-style: none;
+    }
+    .project-keywords li {
+      padding: 5px 8px;
+      border: 1px solid #dbeafe;
+      border-radius: 20px;
+      background: #eff6ff;
+      color: #075985;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .project-modal-credit {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid #e2e8f0;
+      color: #64748b;
+      font-size: 12px;
+    }
+    .welcome-hint {
+      color: #e2eaf0;
+      font-size: 13px;
+    }
+    .welcome-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 24px;
+      margin-top: 62px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.32);
+      color: #edf3f7;
+      font-size: 13px;
+    }
+    .welcome-facts span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .welcome-facts span::before {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #f5c779;
+      content: "";
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+      z-index: 10;
+    }
+    header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.25;
+    }
+    header p {
+      margin-top: 5px;
+      color: #dbeafe;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.55;
+    }
+    .header-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: #f8fafc;
+    }
+
+    .filter-bar {
+      background: #ffffff;
+      padding: 10px 24px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 9;
+    }
+    .filter-btn {
+      padding: 6px 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease,
+        border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .filter-btn:hover {
+      background: #e2e8f0;
+      border-color: #94a3b8;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.1);
+      transform: translateY(-1px);
+    }
+    .filter-btn:active { transform: translateY(0) scale(0.97); }
+    .filter-btn:focus-visible,
+    .place-chip:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 3px;
+    }
+    .filter-btn.active {
+      background: #13293d;
+      color: #ffffff;
+      border-color: #13293d;
+      font-weight: 600;
+    }
+    .filter-btn.active:hover {
+      background: #1e3a5f;
+      border-color: #1e3a5f;
+    }
+    .filter-btn[data-filter="heritage"] {
+      --filter-accent: #7c3f12;
+      --filter-hover: #6b3410;
+      --filter-soft: #fff7ed;
+      --filter-border: #fed7aa;
+    }
+    .filter-btn[data-filter="salt"] {
+      --filter-accent: #0f766e;
+      --filter-hover: #115e59;
+      --filter-soft: #f0fdfa;
+      --filter-border: #99f6e4;
+    }
+    .filter-btn[data-filter="coastal"] {
+      --filter-accent: #075985;
+      --filter-hover: #0c4a6e;
+      --filter-soft: #f0f9ff;
+      --filter-border: #bae6fd;
+    }
+    .filter-btn[data-filter="modern"] {
+      --filter-accent: #4338ca;
+      --filter-hover: #3730a3;
+      --filter-soft: #eef2ff;
+      --filter-border: #c7d2fe;
+    }
+    .filter-btn[data-filter]:not([data-filter="all"]) {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border-color: var(--filter-border);
+      background: var(--filter-soft);
+      color: var(--filter-accent);
+    }
+    .filter-btn[data-filter]:not([data-filter="all"]) .filter-icon {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+      color: var(--filter-accent);
+    }
+    .filter-btn[data-filter]:not([data-filter="all"]).active {
+      border-color: var(--filter-accent);
+      background: var(--filter-accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .filter-btn[data-filter]:not([data-filter="all"]).active .filter-icon { color: #ffffff; }
+    .filter-btn[data-filter]:not([data-filter="all"]):not(.active):hover {
+      border-color: var(--filter-accent);
+      background: var(--filter-soft);
+      box-shadow: 0 3px 9px rgba(15, 23, 42, 0.12);
+    }
+    .filter-btn[data-filter]:not([data-filter="all"]).active:hover {
+      border-color: var(--filter-hover);
+      background: var(--filter-hover);
+    }
+
+    .main-container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+    .map-stage {
+      position: relative;
+      flex: 1.25;
+      min-width: 0;
+      min-height: 0;
+    }
+    #map {
+      height: 100%;
+      z-index: 1;
+    }
+    .map-tools {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 5;
+      display: grid;
+      width: min(320px, calc(100% - 28px));
+      gap: 8px;
+      pointer-events: none;
+    }
+    .map-tool-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .map-tool-button {
+      min-height: 40px;
+      padding: 9px 13px;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.18);
+      color: #1e293b;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, box-shadow 0.18s ease,
+        transform 0.18s ease, border-color 0.18s ease;
+      touch-action: manipulation;
+    }
+    .map-tool-button:hover {
+      transform: translateY(-1px);
+      border-color: #94a3b8;
+      background: #f8fafc;
+      box-shadow: 0 5px 15px rgba(15, 23, 42, 0.22);
+    }
+    .map-tool-button:active { transform: scale(0.98); }
+    .map-tool-button[aria-pressed="true"] {
+      border-color: #0f766e;
+      color: #0f766e;
+    }
+    .map-tool-button:focus-visible,
+    .distance-search-input:focus-visible,
+    .distance-search-submit:focus-visible,
+    .distance-result-option:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    .map-tool-panel {
+      max-height: min(55vh, 430px);
+      overflow-y: auto;
+      padding: 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+      pointer-events: auto;
+    }
+    .map-tool-panel[hidden] { display: none; }
+    .map-tool-panel h2 {
+      margin-bottom: 5px;
+      color: #0f172a;
+      font-size: 16px;
+    }
+    .distance-description,
+    .distance-privacy-note {
+      color: #475569;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .distance-search-form {
+      display: flex;
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .distance-search-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      color: #0f172a;
+      font: inherit;
+      font-size: 14px;
+    }
+    .distance-search-submit {
+      flex: none;
+      min-height: 42px;
+      padding: 9px 13px;
+      border: 1px solid #0f766e;
+      border-radius: 8px;
+      background: #0f766e;
+      color: #ffffff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .distance-search-submit:hover { background: #115e59; }
+    .distance-search-submit:disabled { cursor: wait; opacity: 0.65; }
+    .distance-privacy-note { margin-top: 8px; color: #64748b; }
+    .distance-search-status {
+      margin-top: 12px;
+      color: #334155;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .distance-result-list {
+      display: grid;
+      gap: 7px;
+      margin-top: 10px;
+    }
+    .distance-result-option {
+      padding: 10px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      color: #1e293b;
+      font: inherit;
+      font-size: 12px;
+      line-height: 1.45;
+      text-align: left;
+      cursor: pointer;
+    }
+    .distance-result-option:hover {
+      border-color: #0f766e;
+      background: #f0fdfa;
+    }
+    .distance-result {
+      margin-top: 12px;
+      padding: 12px;
+      border-left: 3px solid #0f766e;
+      border-radius: 6px;
+      background: #f0fdfa;
+      color: #134e4a;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .distance-result a {
+      color: #0f766e;
+      font-weight: 700;
+    }
+    .route-stop-list {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .route-stop {
+      display: grid;
+      grid-template-columns: 26px minmax(0, 1fr);
+      gap: 9px;
+      align-items: start;
+    }
+    .route-stop-number {
+      display: grid;
+      width: 25px;
+      height: 25px;
+      place-items: center;
+      border-radius: 50%;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .route-stop-content h3 {
+      margin: 3px 0 6px;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .route-stop-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .route-stop-button {
+      min-height: 34px;
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .route-stop-button:hover {
+      border-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .route-stop-button:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+    }
+    .route-stop-optional {
+      margin-left: 5px;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 500;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+
+    .marker-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transform-origin: center bottom;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .marker-wrap:hover {
+      filter: drop-shadow(0 5px 7px rgba(15, 23, 42, 0.28));
+      transform: translateY(-3px);
+    }
+    .marker-wrap:active {
+      transform: translateY(0) scale(0.96);
+    }
+    .marker-photo-frame {
+      position: relative;
+      width: 48px;
+      height: 48px;
+      overflow: hidden;
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      background: #1e3a5f;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      transition: width 0.2s ease, height 0.2s ease, transform 0.2s ease,
+        border-color 0.2s ease, border-radius 0.2s ease;
+    }
+    .marker-photo-frame img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.25s ease;
+    }
+    .marker-photo-frame.placeholder {
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, #0f766e, #164e63);
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 800;
+    }
+    .marker-wrap:hover .marker-photo-frame img {
+      transform: scale(1.08);
+    }
+    .marker-photo-frame.selected {
+      width: 64px;
+      height: 64px;
+      z-index: 2;
+      border-radius: 8px;
+      transform: scale(1.15);
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.34), 0 5px 12px rgba(0, 0, 0, 0.4);
+    }
+    .marker-wrap.focus-selected { z-index: 4; }
+    .marker-wrap.focus-selected .marker-photo-frame {
+      width: 92px;
+      height: 92px;
+      border-radius: 14px;
+      transform: scale(1.08);
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.4), 0 8px 18px rgba(0, 0, 0, 0.42);
+    }
+    .marker-number {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      min-width: 17px;
+      padding: 2px 3px;
+      color: #fff;
+      background: #0f172a;
+      border: 1px solid #fff;
+      border-radius: 10px;
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+    }
+    .pin-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #1e3a5f;
+      color: #ffffff;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    .marker-wrap:hover .pin-badge,
+    .pin-badge.selected {
+      transform: scale(1.18);
+      background: #d97706;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.3), 0 5px 12px rgba(0, 0, 0, 0.4);
+    }
+    .marker-label {
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      margin-top: 3px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+      transition: font-size 0.2s ease, padding 0.2s ease,
+        background-color 0.2s ease, transform 0.2s ease;
+    }
+    .marker-wrap:hover .marker-label,
+    .marker-label.selected {
+      background: #d97706;
+      color: #ffffff;
+    }
+    .marker-label.selected {
+      font-size: 13px;
+      padding: 3px 9px;
+      transform: scale(1.04);
+    }
+
+    .popup-card {
+      width: 220px;
+      font-family: 'Pretendard', 'Malgun Gothic', sans-serif;
+    }
+    .popup-card .popup-room {
+      font-size: 11px;
+      color: #0284c7;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+    .popup-card h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+    }
+    .popup-card p {
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    #archivePanel {
+      flex: 0 0 43%;
+      max-width: 50%;
+      min-width: 0;
+      background: #ffffff;
+      border-left: 1px solid #cbd5e1;
+      overflow-y: auto;
+      padding: 20px 24px 36px;
+    }
+    .hero-image-wrap {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .spot-image-figure {
+      min-width: 0;
+      margin: 0;
+    }
+    .spot-image {
+      display: block;
+      width: 100%;
+      max-height: 360px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #f1f5f9;
+      transition: box-shadow 0.2s ease;
+    }
+    .image-placeholder {
+      display: grid;
+      min-height: 180px;
+      place-content: center;
+      gap: 8px;
+      padding: 24px;
+      border: 1px solid #dbe4ee;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f8fafc, #eaf1f7);
+      color: #64748b;
+      text-align: center;
+      font-size: 13px;
+    }
+    .image-placeholder-mark {
+      color: #0f766e;
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .image-caption {
+      margin-top: 5px;
+      color: #64748b;
+      font-size: 12px;
+      text-align: center;
+    }
+    #detailContent {
+      --detail-accent: #075985;
+      --detail-soft: #f0f9ff;
+      --detail-border: #bae6fd;
+    }
+    #detailContent[data-category="heritage"] {
+      --detail-accent: #7c3f12;
+      --detail-soft: #fff7ed;
+      --detail-border: #fed7aa;
+    }
+    #detailContent[data-category="salt"] {
+      --detail-accent: #0f766e;
+      --detail-soft: #f0fdfa;
+      --detail-border: #99f6e4;
+    }
+    #detailContent[data-category="coastal"] {
+      --detail-accent: #075985;
+      --detail-soft: #f0f9ff;
+      --detail-border: #bae6fd;
+    }
+    #detailContent[data-category="modern"] {
+      --detail-accent: #4338ca;
+      --detail-soft: #eef2ff;
+      --detail-border: #c7d2fe;
+    }
+    #detailContent .badge {
+      background: var(--detail-soft);
+      color: var(--detail-accent);
+    }
+    #detailContent .hero-image-wrap {
+      padding: 8px;
+      border: 1px solid var(--detail-border);
+      border-top: 3px solid var(--detail-accent);
+      border-radius: 14px;
+      background: var(--detail-soft);
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    #detailContent .hero-image-wrap:hover {
+      border-color: var(--detail-accent);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    #detailContent .hero-image-wrap:hover .spot-image {
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    #detailContent .image-caption { color: var(--detail-accent); }
+
+    .chip-section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      max-height: 135px;
+      overflow-y: auto;
+    }
+    .place-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-left: 3px solid var(--spot-accent, #64748b);
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 6px;
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease,
+        border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+    .place-chip::before {
+      width: 7px;
+      height: 7px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--spot-accent, #64748b);
+      content: "";
+    }
+    .place-chip[data-category="heritage"] {
+      --spot-accent: #7c3f12;
+      --spot-soft: #fff7ed;
+    }
+    .place-chip[data-category="salt"] {
+      --spot-accent: #0f766e;
+      --spot-soft: #f0fdfa;
+    }
+    .place-chip[data-category="coastal"] {
+      --spot-accent: #075985;
+      --spot-soft: #f0f9ff;
+    }
+    .place-chip[data-category="modern"] {
+      --spot-accent: #4338ca;
+      --spot-soft: #eef2ff;
+    }
+    .place-chip:hover {
+      background: var(--spot-soft, #e2e8f0);
+      border-color: var(--spot-accent, #94a3b8);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+      transform: translateY(-2px);
+    }
+    .place-chip:active { transform: translateY(0) scale(0.97); }
+    .place-chip.active {
+      background: var(--spot-accent, #0284c7);
+      color: #ffffff;
+      border-color: var(--spot-accent, #0284c7);
+      font-weight: 600;
+      box-shadow: 0 3px 9px rgba(15, 23, 42, 0.2);
+    }
+    .place-chip.active:hover {
+      filter: brightness(0.92);
+    }
+    .place-chip.active::before {
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.24);
+    }
+
+    .badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 8px;
+    }
+    .detail-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+      line-height: 1.3;
+      letter-spacing: -0.035em;
+    }
+    .detail-summary {
+      font-size: 17px;
+      color: #475569;
+      margin-bottom: 20px;
+      line-height: 1.75;
+      word-break: keep-all;
+    }
+    .detail-speech-control {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: -6px 0 18px;
+    }
+    .detail-speech-button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid #1e3a5f;
+      border-radius: 7px;
+      background: #13293d;
+      color: #ffffff;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease,
+        box-shadow 0.18s ease, transform 0.18s ease;
+      touch-action: manipulation;
+    }
+    .detail-speech-button:hover:not(:disabled) {
+      background: #1e3a5f;
+      border-color: #0369a1;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+      transform: translateY(-1px);
+    }
+    .detail-speech-button:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+    .detail-speech-button:focus-visible {
+      outline: 3px solid #38bdf8;
+      outline-offset: 3px;
+    }
+    .detail-speech-button:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    .detail-speech-status {
+      flex: 1 1 180px;
+      min-height: 1.4em;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .story-box {
+      background: #f8fafc;
+      border-left: 4px solid #1e3a5f;
+      padding: 15px 17px;
+      margin-bottom: 12px;
+      border-radius: 0 8px 8px 0;
+    }
+    .story-box.folklore {
+      border-left-color: #d97706;
+      background: #fffbeb;
+    }
+    .story-box.present {
+      border-left-color: #0284c7;
+      background: #f0f9ff;
+    }
+    .story-box h3 {
+      font-size: 15px;
+      font-weight: 750;
+      margin-bottom: 6px;
+      color: #0f172a;
+    }
+    .story-box p {
+      font-size: 16px;
+      line-height: 1.85;
+      color: #334155;
+      word-break: keep-all;
+    }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 13px;
+      border-top: 2px solid #1e3a5f;
+    }
+    .meta-table th, .meta-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .meta-table th {
+      width: 105px;
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .source-footer {
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.6;
+    }
+    .source-footer a {
+      color: #0284c7;
+      text-decoration: underline;
+    }
+    .img-missing-guide {
+      display: grid;
+      min-height: 120px;
+      place-content: center;
+      padding: 18px;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .filter-btn, .place-chip, .marker-wrap { touch-action: manipulation; }
+
+    @media (max-width: 960px) {
+      body { min-height: 100dvh; }
+      .main-container { flex-direction: column; }
+      .map-stage { flex: none; height: 44vh; min-height: 260px; }
+      #map { height: 100%; }
+      #archivePanel { max-width: 100%; flex: 1; }
+    }
+    @media (max-width: 600px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      #archiveApp { min-height: 100vh; min-height: 100dvh; }
+      .main-container {
+        flex: 0 0 auto;
+        min-height: 0;
+        overflow: visible;
+      }
+      .map-stage { height: 42dvh; min-height: 230px; }
+      #archivePanel {
+        flex: 0 0 auto;
+        max-width: 100%;
+        min-height: 0;
+        overflow: visible;
+        padding: 16px 18px 30px;
+        border-top: 1px solid #cbd5e1;
+        border-left: 0;
+      }
+      .hero-image-wrap { grid-template-columns: 1fr; gap: 10px; }
+      .spot-image { max-height: 300px; }
+      header h1 { font-size: 20px; }
+      header p { font-size: 13px; }
+      .welcome-screen { padding-right: 22px; padding-left: 22px; }
+      .welcome-kicker { margin-bottom: 18px; font-size: 10px; }
+      .welcome-description { margin-top: 16px; }
+      .welcome-guide { margin-top: 22px; }
+      .welcome-guide-list { grid-template-columns: 1fr; gap: 7px; }
+      .welcome-guide-list li { min-height: 0; padding: 11px 12px; }
+      .welcome-actions { align-items: flex-start; flex-direction: column; gap: 13px; margin-top: 26px; }
+      .enter-button { width: 100%; min-height: 56px; }
+      .project-modal[open] { padding: 16px; }
+      .project-modal-card { padding: 36px 24px 28px; }
+      .project-journey { margin-top: 22px; }
+      .project-journey-label { font-size: 10px; }
+      .project-journey-panel { min-height: 0; padding: 16px; }
+      .welcome-facts { gap: 10px 16px; margin-top: 30px; font-size: 12px; }
+      .map-tools { top: 10px; left: 10px; width: min(320px, calc(100% - 20px)); }
+      .map-tool-button { min-height: 38px; padding: 8px 10px; font-size: 12px; }
+      .map-tool-panel { max-height: 48vh; padding: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .enter-button, .project-intro-button, .project-modal-close,
+      .project-journey-pin,
+      .detail-speech-button, .filter-btn, .place-chip, .marker-wrap,
+      .marker-photo-frame, .marker-photo-frame img, .pin-badge, .marker-label,
+      .map-tool-button, .route-stop-button, .spot-image,
+      #detailContent .hero-image-wrap {
+        transition: none;
+      }
+      .filter-btn:hover, .place-chip:hover,
+      .filter-btn:active, .place-chip:active { transform: none; }
+      .welcome-screen { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+<section class="welcome-screen" id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" aria-describedby="welcomeDescription">
+  <div class="welcome-content">
+    <p class="welcome-kicker">YEONGJONG ISLAND · DIGITAL ARCHIVE</p>
+    <h1 class="welcome-title" id="welcomeTitle">바다와 시간이 쌓아 올린<br>영종도의 이야기</h1>
+    <p class="welcome-description" id="welcomeDescription">
+      영종도의 과거와 현재 이야기를 담은 아카이브 지도입니다.<br>
+      천년 고찰부터 포구와 염전, 간척과 공항까지 24개 거점으로 만나보세요.
+    </p>
+    <div class="welcome-guide" aria-labelledby="welcomeGuideTitle">
+      <p class="welcome-guide-title" id="welcomeGuideTitle">지도를 이렇게 둘러보세요</p>
+      <ol class="welcome-guide-list">
+        <li>
+          <span class="welcome-guide-number">01</span>
+          <span><strong>전시실 필터</strong><small>관심 있는 주제로 거점을 모아보세요.</small></span>
+        </li>
+        <li>
+          <span class="welcome-guide-number">02</span>
+          <span><strong>마커 또는 장소 버튼</strong><small>궁금한 거점을 선택해 이야기를 여세요.</small></span>
+        </li>
+        <li>
+          <span class="welcome-guide-number">03</span>
+          <span><strong>이야기 읽기</strong><small>과거의 기록과 현재 모습을 살펴보세요.</small></span>
+        </li>
+      </ol>
+    </div>
+    <div class="welcome-actions">
+      <button class="enter-button" id="enterArchiveButton" type="button" autofocus>
+        입장하기 <span aria-hidden="true">→</span>
+      </button>
+      <button class="project-intro-button" id="projectIntroButton" type="button">프로젝트 소개와 목적</button>
+      <p class="welcome-hint">지도와 거점별 이야기로 이어집니다</p>
+    </div>
+    <div class="welcome-facts" aria-label="아카이브 구성">
+      <span>역사와 기록</span>
+      <span>설화와 생활문화</span>
+      <span>24개 거점 지도</span>
+    </div>
+  </div>
+</section>
+
+<dialog class="project-modal" id="projectIntroModal" aria-labelledby="projectIntroTitle">
+  <article class="project-modal-card">
+    <button class="project-modal-close" id="closeProjectIntroButton" type="button" aria-label="프로젝트 소개 닫기" autofocus>
+      <span aria-hidden="true">×</span>
+    </button>
+    <p class="project-modal-kicker">PROJECT NOTE</p>
+    <h2 class="project-modal-title" id="projectIntroTitle">프로젝트 소개와 목적</h2>
+    <p class="project-modal-description">영종도의 번영 전과 후: 영종도 아카이브 지도</p>
+    <div class="project-journey" role="tablist" aria-label="프로젝트 목적 변화" aria-orientation="horizontal">
+      <button class="project-journey-tab" id="projectJourneyTabInitial" type="button" role="tab"
+        aria-selected="true" aria-controls="projectJourneyPanelInitial" tabindex="0">
+        <span class="project-journey-pin" aria-hidden="true">01</span>
+        <span class="project-journey-label">초기 목적</span>
+      </button>
+      <button class="project-journey-tab" id="projectJourneyTabIssues" type="button" role="tab"
+        aria-selected="false" aria-controls="projectJourneyPanelIssues" tabindex="-1">
+        <span class="project-journey-pin" aria-hidden="true">02</span>
+        <span class="project-journey-label">초기 목적의 문제점</span>
+      </button>
+      <button class="project-journey-tab" id="projectJourneyTabRefined" type="button" role="tab"
+        aria-selected="false" aria-controls="projectJourneyPanelRefined" tabindex="-1">
+        <span class="project-journey-pin" aria-hidden="true">03</span>
+        <span class="project-journey-label">개선 후 목적</span>
+      </button>
+    </div>
+    <section class="project-journey-panel" id="projectJourneyPanelInitial" role="tabpanel"
+      aria-labelledby="projectJourneyTabInitial" tabindex="0">
+      <h3>초기 목적</h3>
+      <p>공항 개항 전후의 영종도 변화를 살펴보기 위해 과거 지도와 항공사진, 신문 자료, 주민들의 기록을 모아 비교·분석하고자 했습니다.</p>
+      <ul class="project-keywords" aria-label="초기 목적 키워드">
+        <li>공항 개항 전후</li>
+        <li>과거 자료</li>
+        <li>주민 기록</li>
+      </ul>
+    </section>
+    <section class="project-journey-panel" id="projectJourneyPanelIssues" role="tabpanel"
+      aria-labelledby="projectJourneyTabIssues" tabindex="0" hidden>
+      <h3>초기 목적의 문제점</h3>
+      <p>자료의 범위와 종류가 너무 넓어 수집·검증에 많은 시간이 필요했고, 여러 쟁점을 모두 다루려다 보니 핵심 결과물의 범위가 불분명해질 수 있었습니다.</p>
+      <ul class="project-keywords" aria-label="초기 목적의 문제점 키워드">
+        <li>넓은 범위</li>
+        <li>자료 수집 부담</li>
+        <li>초점 분산</li>
+      </ul>
+    </section>
+    <section class="project-journey-panel" id="projectJourneyPanelRefined" role="tabpanel"
+      aria-labelledby="projectJourneyTabRefined" tabindex="0" hidden>
+      <h3>개선 후 목적</h3>
+      <p>범위를 영종도의 역사와 현재를 장소별로 소개하는 아카이브 지도로 구체화했습니다. 지도에서 24개 거점을 살펴보며 지역의 변화와 매력을 쉽고 흥미롭게 알리고자 합니다.</p>
+      <ul class="project-keywords" aria-label="개선 후 목적 키워드">
+        <li>역사와 현재</li>
+        <li>24개 장소</li>
+        <li>지역 알리기</li>
+      </ul>
+    </section>
+    <p class="project-modal-credit">역사학과 · 25학번 · 유승현</p>
+  </article>
+</dialog>
+
+<div id="archiveApp" inert aria-hidden="true">
+<header>
+  <div>
+    <h1>영종도 역사와 현재 디지털 아카이브</h1>
+    <p>고문헌·설화·원주민 생활풍습부터 간척·개발 갈등과 현대의 변화까지 (총 24개 거점)</p>
+  </div>
+  <span class="header-badge" id="countBadge">전체 24개 거점 수록</span>
+</header>
+
+<div class="filter-bar">
+  <button type="button" class="filter-btn active" data-filter="all">전체 전시실 (24)</button>
+  <button type="button" class="filter-btn" data-filter="heritage">
+    <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="M2 8 12 3l10 5H2Zm3 2v8m5-8v8m4-8v8m5-8v8M3 20h18" />
+    </svg>
+    제1실 · 역사유적과 고찰 (6)
+  </button>
+  <button type="button" class="filter-btn" data-filter="salt">
+    <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="18" cy="5" r="2" />
+      <path d="M3 13c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2M3 18c2.2 0 2.2-2 4.4-2s2.2 2 4.4 2 2.2-2 4.4-2 2.2 2 4.4 2" />
+    </svg>
+    제2실 · 염전·갯벌과 산업변천 (5)
+  </button>
+  <button type="button" class="filter-btn" data-filter="coastal">
+    <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <circle cx="12" cy="5" r="2" />
+      <path d="M12 7v11m-4-7H5a7 7 0 0 0 14 0h-3m-7-3h6" />
+    </svg>
+    제3실 · 포구와 해양문화 (8)
+  </button>
+  <button type="button" class="filter-btn" data-filter="modern">
+    <svg class="filter-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+      <path d="m3 21 7-9-7-9 18 9-18 9Zm7-9h11" />
+    </svg>
+    제4실 · 간척과 현대관문 (5)
+  </button>
+</div>
+
+<div class="main-container">
+  <div class="map-stage">
+    <div id="map" aria-label="영종도 핵심 거점 지도"></div>
+    <div class="map-tools" aria-label="지도 도구">
+      <div class="map-tool-actions">
+        <button class="map-tool-button" id="spotFocusButton" type="button"
+          aria-pressed="false" aria-label="선택 장소만 강조">
+          선택 장소만 강조
+        </button>
+        <button class="map-tool-button" id="distancePanelButton" type="button"
+          aria-expanded="false" aria-controls="distancePanel">
+          지역 거리 알아보기
+        </button>
+        <button class="map-tool-button" id="routePanelButton" type="button"
+          aria-expanded="false" aria-controls="routePanel">
+          추천 탐방 동선
+        </button>
+      </div>
+      <section class="map-tool-panel" id="distancePanel" aria-labelledby="distancePanelTitle" hidden>
+        <h2 id="distancePanelTitle">지역 거리 알아보기</h2>
+        <p class="distance-description">
+          검색한 장소에서 영종역(대표 기준점)까지의 직선거리를 계산합니다.
+        </p>
+        <form class="distance-search-form" id="distanceSearchForm">
+          <label class="sr-only" for="distanceSearchInput">지역 또는 주소 검색</label>
+          <input class="distance-search-input" id="distanceSearchInput" name="query"
+            type="search" autocomplete="off" placeholder="예: 군산대학교 또는 서울특별시" required>
+          <button class="distance-search-submit" id="distanceSearchSubmit" type="submit">검색</button>
+        </form>
+        <p class="distance-privacy-note">
+          ‘군산대학교’는 저장된 OpenStreetMap 좌표로 검색합니다. 그 외 검색어는 네이버 지도 주소 검색에 전달됩니다. 민감한 내용은 입력하지 마세요.
+          거리 기준점: 영종역 (37.511767, 126.524520),
+          좌표 출처 <a href="https://www.openstreetmap.org/?mlat=37.5117671&amp;mlon=126.52452#map=16/37.5117671/126.52452"
+            target="_blank" rel="noopener noreferrer">OpenStreetMap</a>
+        </p>
+        <div class="distance-search-status" id="distanceSearchStatus" role="status" aria-live="polite"></div>
+        <div class="distance-result-list" id="distanceResultList"></div>
+        <div id="distanceResult" aria-live="polite"></div>
+        <p class="distance-privacy-note">
+          그 외 주소 검색에는 네이버 지도 Geocoding API가 필요합니다. 네이버 클라우드 콘솔에서 Geocoding API를 활성화하고, 현재 사이트 주소를 Web 서비스 URL 허용 목록에 등록해 주세요. 지도 데이터 제공: NAVER.
+        </p>
+      </section>
+      <section class="map-tool-panel" id="routePanel" aria-labelledby="routePanelTitle" hidden>
+        <h2 id="routePanelTitle">추천 탐방 동선</h2>
+        <p class="distance-description">
+          차량 기준 1일 추천 순서입니다. 실제 도로 경로와 이동 시간 안내가 아니며, 방문 전 운영시간·주차·물때와 출입 정보를 확인해 주세요.
+        </p>
+        <ol class="route-stop-list">
+          <li class="route-stop">
+            <span class="route-stop-number" aria-hidden="true">1</span>
+            <div class="route-stop-content">
+              <h3>과거의 역사</h3>
+              <div class="route-stop-buttons">
+                <button class="route-stop-button" type="button" data-spot-id="museum">영종역사관</button>
+                <button class="route-stop-button" type="button" data-spot-id="yeongjongjin">영종진·태평루</button>
+              </div>
+            </div>
+          </li>
+          <li class="route-stop">
+            <span class="route-stop-number" aria-hidden="true">2</span>
+            <div class="route-stop-content">
+              <h3>지역의 유산</h3>
+              <div class="route-stop-buttons">
+                <button class="route-stop-button" type="button" data-spot-id="yonggungsa">용궁사</button>
+                <button class="route-stop-button" type="button" data-spot-id="baegunsan">백운산·봉수대</button>
+              </div>
+            </div>
+          </li>
+          <li class="route-stop">
+            <span class="route-stop-number" aria-hidden="true">3</span>
+            <div class="route-stop-content">
+              <h3>개발과 교통의 변화</h3>
+              <div class="route-stop-buttons">
+                <button class="route-stop-button" type="button" data-spot-id="airport">인천국제공항</button>
+                <button class="route-stop-button" type="button" data-spot-id="yongyu-maglev">용유역·자기부상철도</button>
+              </div>
+            </div>
+          </li>
+          <li class="route-stop">
+            <span class="route-stop-number" aria-hidden="true">4</span>
+            <div class="route-stop-content">
+              <h3>해안 풍경</h3>
+              <div class="route-stop-buttons">
+                <button class="route-stop-button" type="button" data-spot-id="masian">마시안해변</button>
+                <button class="route-stop-button" type="button" data-spot-id="eurwangni">을왕리해수욕장</button>
+                <button class="route-stop-button" type="button" data-spot-id="seonnyeobawi">선녀바위해변</button>
+              </div>
+            </div>
+          </li>
+          <li class="route-stop">
+            <span class="route-stop-number" aria-hidden="true">5</span>
+            <div class="route-stop-content">
+              <h3>어촌과 현대사의 현장 <span class="route-stop-optional">선택 경유</span></h3>
+              <div class="route-stop-buttons">
+                <button class="route-stop-button" type="button" data-spot-id="gwangmyeong-port">광명항</button>
+                <button class="route-stop-button" type="button" data-spot-id="silmido">실미도</button>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <aside id="archivePanel">
+    <div class="chip-section-title">📍 거점 바로가기 (지도 마커 또는 아래 버튼을 클릭하세요)</div>
+    <div class="chip-list" id="chipList"></div>
+    <div id="detailContent"></div>
+  </aside>
+</div>
+</div>
+
+<script>
+  const YEONGJONG_SPOTS = [
+    {
+      id: "yonggungsa",
+      num: 1,
+      category: "heritage",
+      room: "제1실 · 역사유적과 고찰",
+      title: "1. 용궁사",
+      shortTitle: "용궁사",
+      lat: 37.4988,
+      lng: 126.5364,
+      imageFiles: ["yonggungsa.png", "yonggungsa-view.png"],
+      imageCaptions: ["용궁사 현장 사진", "용궁사 경치 사진"],
+      summary: "신라 문무왕 때 창건되어 흥선대원군의 친필 편액과 1,300년 보호수 설화가 깃든 영종도의 천년 고찰입니다.",
+      history: "670년(신라 문무왕 10년) 원효대사가 백운산 동쪽 자락에 '백운사'로 창건한 이래 구담사를 거쳐 이어져 왔습니다. 『신증동국여지승람』 등 고문헌에서도 영종도의 진산 백운산과 함께 유서 깊은 사찰로 기록되어 있습니다. 조선 후기 영종진 수군 첨절제사들과 지역 유림들이 사찰 중수에 관여하며 해안 방어 진영의 정신적 구심점 역할을 했습니다.",
+      folklore: "조선 철종 5년(1854년), 훗날 흥선대원군이 되는 이하응이 이곳에 머물며 사찰을 크게 중수하고 바다의 용왕이 굽어살핀다는 뜻의 '용궁사(龍宮寺)'라 개칭하며 친필 편액을 남겼습니다. 또한 경내의 수령 1,300년 느티나무는 원효대사가 짚고 다니던 지팡이를 꽂아 자랐다는 전설이 전해지며, 과거 뱃사람들과 어민들이 출항 전 무사 귀환과 만선을 빌던 신앙의 중심지였습니다.",
+      present: "1990년 인천광역시 유형문화유산으로 지정되어 보존되고 있습니다. 백운산 둘레길과 맞닿은 고즈넉한 경내에서 흥선대원군의 친필 편액과 천년 보호수를 직접 마주할 수 있는 역사·산사 탐방 명소로 운영되고 있습니다.",
+      meta: {
+        "분류": "유적건조물 / 종교신앙 / 불교 / 사찰",
+        "수량/면적": "3동 / 113,791㎡",
+        "지정(등록)일": "1990.11.09 (인천광역시 유형문화유산)",
+        "소재지": "인천광역시 중구 운남로 199-1 (영종구 운남로 일대)",
+        "소유자(단체)": "한국불교태고종 용궁사"
+      },
+      sources: [
+        { name: "국가유산포털 (영종도 용궁사)", url: "https://heritage.go.kr" },
+        { name: "『신증동국여지승람』", url: "https://itkc.or.kr" },
+        { name: "인천광역시 영종구청", url: "https://yeongjong.go.kr" }
+      ]
+    },
+    {
+      id: "yeongjongjin",
+      num: 2,
+      category: "heritage",
+      room: "제1실 · 역사유적과 고찰",
+      title: "2. 영종진 및 태평루",
+      shortTitle: "영종진·태평루",
+      lat: 37.4883,
+      lng: 126.5786,
+      imageFiles: ["yeongjongjin-cannon.png", "taepallu.png"],
+      imageCaptions: ["영종진공원 대포", "복원된 태평루"],
+      summary: "조선시대 수도권 서해 방어의 핵심 군영이자 1875년 운요호 사건의 처절한 항전 기록이 서린 호국 유적입니다.",
+      history: "『조선왕조실록(효종실록)』에 따르면, 원래 경기 화성(남양)에 있던 영종진을 효종 4년(1653년) 강화도 및 한양으로 진입하는 바닷길을 방어하기 위해 현재의 영종도 구읍 일대로 옮겨 수군 첨절제사를 두었습니다. 이후 200여 년간 한양 초입의 서해 관문을 지키는 최전선 군영으로 기능했습니다.",
+      folklore: "『고종실록』과 『승정원일기』 기록에 따르면, 1875년(고종 12년) 9월 강화도 초지진에서 포격을 가한 일본 군함 운요호(雲揚號)가 퇴각하던 길에 영종진을 기습 포격했습니다. 당시 영종진 수군은 구식 화포와 창검으로 결사 항전했으나 신식 화력을 앞세운 일본군에 성곽과 중심 누각 '태평루'가 불타고 35명이 전사하는 비극을 겪었으며, 이 사건은 이듬해 강화도조약(병자수호조약) 체결의 빌미가 되었습니다.",
+present: "현재는 씨사이드파크 동쪽 끝자락의 '영종진공원'으로 정비되어 옛 성곽 석축과 복원된 태평루, 운요호 사건 전몰영령 추모비가 세워져 근현대 개항기 격변의 역사를 증언하고 있습니다.",
+meta: {
+"분류": "유적건조물 / 정치국방 / 성곽·진영",
+"주요 유구": "영종진 성곽 석축, 복원 태평루, 전몰영령 추모비",
+"지정(등록)일": "1990.11.09 (인천광역시 기념물)",
+"소재지": "인천광역시 중구 구읍로 63 일대 (중산동)",
+"관리주체": "인천광역시 중구 / 인천시설공단"
+},
+sources: [
+{ name: "국가유산포털 (영종진)", url: "heritage.go.kr" },
+{ name: "『조선왕조실록(효종실록·고종실록)』", url: "history.go.kr" }
+]
+},
+{
+id: "museum",
+num: 3,
+category: "heritage",
+room: "제1실 · 역사유적과 고찰",
+title: "3. 영종역사관",
+shortTitle: "영종역사관",
+lat: 37.4892,
+lng: 126.5772,
+imageFile: "museum.png",
+imageCaption: "영종역사관",
+summary: "고려시대 '자연도'라 불리던 시절부터 간척과 공항 건설에 이르는 영종·용유의 방대한 사료를 집대성한 박물관입니다.",
+history: "영종도는 삼국시대부터 해상 교통의 요지였으며 조선시대 영종진 설치, 근현대 염전과 어업, 그리고 1990년대 대규모 간척과 신공항 개발이라는 격변을 겪었습니다. 개발 과정에서 사라져가는 토박이 주민들의 삶과 유물을 기록하기 위해 공립 박물관 건립이 추진되었습니다.",
+folklore: "영종도의 옛 이름은 '자연도(紫燕島)'였습니다. 『고려사』와 송나라 사신 서긍이 1123년(고려 인종 1년) 남긴 견문록 『선화봉사고려도경』에는 '자연도는 경원정이라는 객관이 있어 송나라 사신을 영접하던 곳이며, 제비가 많아 자연도라 부른다'는 상세한 사료가 남아 있습니다. 조선 후기 영종진이 설치되면서 자연도에서 '영종도'라는 이름으로 굳어졌습니다.",
+present: "2018년 영종진공원 내에 개관하여 신석기 출토 유물, 『고려도경』 속 경원정 사료, 영종진 전투 기록, 전통 자염·천일염 제염 도구, 간척 이전 옛 마을 사진 아카이브를 상설·기획 전시하고 있습니다.",
+meta: {
+"분류": "문화시설 / 공립박물관",
+"개관일": "2018.04.26",
+"주요 소장품": "신석기 유물, 고문헌 사료, 제염 기구, 근현대 생활사 자료",
+"소재지": "인천광역시 중구 구읍로 63",
+"운영기관": "인천광역시 중구청"
+},
+sources: [
+{ name: "영종역사관 공식 안내", url: "yeongjong.go.kr" },
+{ name: "『고려사』 및 『선화봉사고려도경』", url: "history.go.kr" }
+]
+},
+{
+id: "neolithic",
+num: 4,
+category: "heritage",
+room: "제1실 · 역사유적과 고찰",
+title: "4. 운서동 신석기 유적 (유적공원)",
+shortTitle: "운서동 신석기유적",
+lat: 37.4938,
+lng: 126.4935,
+imageFile: "unseo-neolithic.png",
+imageCaption: "운서동 신석기 유적 발굴 자료",
+summary: "한반도 서해 도서 지역 신석기인들의 어로·수렵 생활상이 고스란히 발굴된 수천 년 전 선사 취락 유적입니다.",
+history: "영종하늘도시 개발 전 이루어진 대규모 지표·발굴 조사(인천시립박물관·기호문화재연구원 등)에서 기원전 4000~3000년경 신석기 시대의 수혈 주거지(움집)와 불을 피웠던 노지(화덕 자리), 빗살무늬토기편, 갈돌과 갈판, 어망추 등이 다수 출토되었습니다.",
+folklore: "해수면 상승으로 서해가 현재의 모습을 갖추기 시작한 신석기 시대, 영종도는 풍부한 조개류와 어족 자원을 품은 해안 구릉지였습니다. 출토된 다량의 어망추와 조개껍데기 흔적은 수천 년 전부터 이곳 사람들이 바다 물때를 읽으며 살아온 해양 민족의 원형임을 보여줍니다.",
+present: "발굴 조사 후 유적의 역사적 가치를 기리기 위해 영종하늘도시 내 역사 유적공원으로 보존·정비되어, 첨단 신도시 아파트 단지 한가운데서 영종도의 태고적 뿌리를 학습할 수 있는 교육장으로 활용되고 있습니다.",
+meta: {
+"분류": "유적 / 선사시대 취락·생활유적",
+"시대": "신석기 시대 (기원전 4000~3000년경)",
+"출토 유물": "수혈 주거지, 노지, 빗살무늬토기, 어망추, 석기류",
+"소재지": "인천광역시 중구 운서동·중산동 하늘도시 일대",
+"조사기관": "인천시립박물관 등"
+},
+sources: [
+{ name: "국가유산포털", url: "heritage.go.kr" },
+{ name: "인천시립박물관 학술조사보고서", url: "incheon.go.kr" }
+]
+},
+{
+id: "baegunsan",
+num: 5,
+category: "heritage",
+room: "제1실 · 역사유적과 고찰",
+title: "5. 백운산과 봉수대 터",
+shortTitle: "백운산 봉수대",
+lat: 37.4962,
+lng: 126.5228,
+imageFiles: ["baegunsan.png", "baegunsan-view.png"],
+imageCaptions: ["백운산 봉수대", "백운산 경치"],
+summary: "영종도의 진산(해발 255.5m)이자, 조선시대 서해의 위급 상황을 한양 남산까지 횃불과 연기로 전하던 군사 통신 요충지입니다.",
+history: "『세종실록지리지』와 『대동지지』에 따르면 백운산 정상에는 서해 연안 방어망의 핵심인 '백운산 봉수'가 설치되어 인천의 성산 봉수와 안산의 오질이도 봉수를 연결하며 한양 목멱산(남산) 제5거 봉수선으로 군사 신호를 전달했습니다.",
+folklore: "민간에서는 산봉우리가 늘 흰 구름에 휩싸여 있어 '백운산'이라 불렀으며, 산에 오르면 영종도 일대의 정기를 한몸에 받는다는 속설이 전해져 정월 대보름이면 마을의 안녕과 풍어를 비는 산신제가 열리곤 했습니다.",
+present: "정상부에 봉수대 터 안내판과 전망 데크가 설치되어 인천국제공항 활주로, 인천대교, 영종하늘도시와 서해 낙조를 360도로 조망하는 대표 역사·생태 트레킹 코스로 사랑받고 있습니다.",
+meta: {
+"분류": "자연유산 / 군사·통신유적(봉수)",
+"높이": "해발 255.5m (영종도 최고봉)",
+"통신 노선": "조선시대 제5거 직봉 노선 연변봉수",
+"소재지": "인천광역시 중구 운남동 산 일대",
+"관리주체": "인천광역시 중구청"
+},
+sources: [
+{ name: "『세종실록지리지』", url: "history.go.kr" },
+{ name: "한국향토문화전자대전", url: "grandculture.net" }
+]
+},
+{
+id: "saltpond",
+num: 6,
+category: "salt",
+room: "제2실 · 염전·갯벌과 산업변천",
+title: "6. 씨사이드파크 염전 (옛 금홍염전)",
+shortTitle: "씨사이드 염전",
+lat: 37.4862,
+lng: 126.5358,
+imageFiles: ["geumhong-salt-experience.png", "seaside-salt-production.jpg"],
+imageCaptions: ["씨사이드파크 염전 체험", "씨사이드파크 염전 생산 현장"],
+summary: "과거 영종도 염부들의 땀방울이 서린 옛 금홍염전 터를 복원해, 과거 염전 노동을 직접 체험할 수 있는 특별한 공간입니다.",
+history: "고려 말 문인 이곡(李穀)의 문집 『가정집』에는 '바닷가 백성들이 짠 흙을 긁어모아 불을 지펴 소금을 굽느라 연기가 자욱하다'며 영종도 일대의 전통 자염(煮鹽) 노동이 기록되어 있습니다. 1907년 천일염전 도입 이후 1980년대까지 영종도 최대 규모였던 '금홍염전'과 홍대염전·건대염전이 수도권 소금 생산을 책임졌으나 1990년대 개발로 대부분 매립되었습니다.",
+folklore: "당시 영종도 염부들은 뙤약볕 아래서 염도를 맞추기 위해 물길을 열고, 무거운 나무 고무래(대파)로 결정지의 소금을 긁어모아 지게로 소금 창고까지 나르는 고된 노동을 이어갔습니다. 비가 오면 하루아침에 소금이 녹아버리기에 하늘의 구름만 보고도 날씨를 점치던 염부들의 애환이 서린 땅입니다.",
+present: "폐염전 터 일부를 복원하여 과거 염부들이 수행했던 전통 천일염 생산 과정과 염전 노동을 직접 체험할 수 있는 특별한 체험 공간(씨사이드파크 염전체험장)이 마련되어 있습니다. 방문객들은 증발지와 결정지에서 직접 밀대질을 하며 소금 수확 노동을 몸소 체험할 수 있습니다.",
+meta: {
+"분류": "산업유산 / 근현대 제염업 및 염전노동체험공간",
+"공원 총면적": "씨사이드파크 전체 1,771,000㎡",
+"복원·개장": "2016년 7월 공원 개장 및 금홍염전 일부 복원",
+"소재지": "인천광역시 중구 큰말로 23 (씨사이드파크 내)",
+"운영기관": "인천시설공단 영종공원사업단"
+},
+sources: [
+{ name: "인천시설공단 씨사이드파크 염전체험", url: "insiseol.or.kr" },
+{ name: "『가정집(이곡)』 및 『세종실록지리지』", url: "itkc.or.kr" }
+]
+},
+{
+id: "dongyangsalt",
+num: 7,
+category: "salt",
+room: "제2실 · 염전·갯벌과 산업변천",
+title: "7. 동양염전 일대 (용유도 염전)",
+shortTitle: "동양염전 일대",
+lat: 37.4438,
+lng: 126.3825,
+imageFiles: ["dongyang-present.png", "dongyang-historic.png"],
+imageCaptions: ["동양염전 일대 현재 사진", "동양염전 일대 과거 사진"],
+summary: "간척 개발의 물결 속에서도 영종·용유 권역에서 천일염 생산의 명맥을 지켜온 살아있는 근현대 산업유산입니다.",
+history: "일제강점기~1960년대에 걸쳐 용유도 을왕동과 덕교동 사이의 만입부 갯벌을 막아 조성된 천일염전으로, 영종도 본섬의 염전들이 신공항과 택지 개발로 사라진 뒤에도 전통 방식의 천일염 생산 경관을 유지해 왔습니다.",
+folklore: "지역 원주민들 사이에서는 예로부터 '늙목염전' 등으로도 불렸으며, 용유도 주민들에게는 겨울철 어한기를 버티게 해 주는 소중한 현금 수입원이자 마을 공동체가 함께 일하던 삶의 현장이었습니다.",
+present: "바둑판처럼 정교하게 구획된 염판과 소금 창고의 원형이 보존되어 있으며, 인접 부지에는 염전의 역사와 풍경을 건축 디자인으로 재해석한 대형 베이커리 카페('동양염전베이커리카페')가 들어서 산업유산과 현대 휴식 공간이 공존하고 있습니다.",
+meta: {
+"분류": "산업유산 / 근현대 천일염전",
+"옛 지명": "늙목염전 일대",
+"특징": "영종·용유 권역 현존 천일염 생산 경관 보존지",
+"소재지": "인천광역시 중구 용유서로 32 일대 (을왕동)",
+"참고자료": "인천시립박물관 특별전 『소금을 담다』"
+},
+sources: [
+{ name: "인천관광공사 인천투어", url: "incheon.go.kr" },
+{ name: "인천시립박물관 기획전 도록 『소금을 담다』", url: "incheon.go.kr" }
+]
+},
+{
+id: "tidalflat",
+num: 8,
+category: "salt",
+room: "제2실 · 염전·갯벌과 산업변천",
+title: "8. 영종도 갯벌 및 조류서식지",
+shortTitle: "영종도 갯벌",
+lat: 37.4795,
+lng: 126.5280,
+imageFile: "spoonbill.jpg",
+imageCaption: "저어새 참고 사진 (일본 촬영; 영종 갯벌 현장 사진 아님)",
+summary: "세계 5대 갯벌의 일원이자, 수백 년간 어민들의 '바다 논밭'이었던 곳으로 현재는 멸종위기 철새의 핵심 기착지입니다.",
+history: "간척 이전 영종도·용유도·삼목도·신불도 사이에는 여의도 면적의 수십 배에 달하는 광활한 갯벌이 펼쳐져 있었습니다. 대규모 공항 및 신도시 매립으로 면적이 크게 줄어들면서 환경 보존과 개발을 둘러싼 치열한 사회적 논쟁의 중심이 되기도 했습니다.",
+folklore: "영종도 어민들에게 갯벌은 '바다의 논밭'으로 불렸습니다. 물때(사리·조금)에 맞춰 호미와 바구니를 들고 나가 바지락·동죽·낙지·칠게를 캐어 인천 연안부두와 서울로 내다 팔며 자식들을 길러낸 생계의 터전이었습니다.",
+present: "매립 이후에도 영종도 남단·북단 및 송도 갯벌 일대는 천연기념물이자 멸종위기 야생생물 1급인 저어새, 검은머리갈매기, 알락꼬리마도요 등이 찾아오는 국제적 철새 기착지로 보호받고 있으며, 씨사이드파크 탐조대를 통해 생태 관찰이 가능합니다.",
+meta: {
+"분류": "자연유산 / 연안 습지 및 철새 서식지",
+"주요 보호종": "저어새(천연기념물), 검은머리갈매기, 알락꼬리마도요",
+"생태 기능": "동아시아-대양주 철새 이동경로(EAAF) 핵심 기착지",
+"소재지": "인천광역시 중구 영종해안남로·북로 일대",
+"관리기관": "환경부 / 인천광역시"
+},
+sources: [
+{ name: "환경부 국립생물자원관", url: "nibr.go.kr" },
+{ name: "인천광역시 생태지도", url: "incheon.go.kr" }
+]
+},
+{
+id: "sammok",
+num: 9,
+category: "salt",
+room: "제2실 · 염전·갯벌과 산업변천",
+title: "9. 삼목선착장 (옛 삼목도)",
+shortTitle: "삼목선착장(삼목도)",
+lat: 37.4982,
+lng: 126.4565,
+imageFile: "sammok.png",
+imageCaption: "삼목선착장",
+summary: "본래 세 개의 봉우리가 솟은 독립된 섬 '삼목도'였으나, 공항 간척으로 영종도와 합쳐진 뒤 인근 섬들을 잇는 해상 관문이 된 곳입니다.",
+history: "『대동여지도』와 옛 지리지에서 영종도 북서쪽에 독립된 섬으로 표기된 '삼목도(三木島)'는 1992년 인천국제공항 부지 매립 공사가 시작되면서 영종도·용유도·신불도와 함께 하나의 육지로 통합되었습니다.",
+folklore: "과거 삼목도에는 30여 가구의 어민들이 모여 살며 갯벌에 '건강망(그물)'을 쳐 놓고 밀물 때 들어온 숭어·농어를 썰물 때 거두어들이는 전통 어로 방식으로 살았습니다. 매년 정월 초사흗날 마을 뒷산 당집에서 풍어를 빌던 원주민들은 공항 건설로 정든 섬 전체를 내어주고 이주하는 아픔을 겪었습니다.",
+present: "섬의 형태는 사라졌지만 '삼목'이라는 지명은 선착장으로 남아, 신도·시도·모도(북면 3형제섬)와 장봉도로 향하는 차도선 및 여객선이 오가는 도서 교통의 핵심 관문이자 어시장으로 활기를 띠고 있습니다.",
+meta: {
+"분류": "교통·어항시설 / 옛 도서 지명 유산",
+"지명 유래": "세 그루의 큰 나무 또는 세 개의 산봉우리가 있던 옛 삼목도",
+"주요 항로": "삼목선착장 ↔ 신도·시도·모도, 장봉도",
+"소재지": "인천광역시 중구 영종해안북로 847번길 63 (운서동)",
+"관리기관": "인천광역시 중구청 / 한국해운조합"
+},
+sources: [
+{ name: "인천광역시 중구청", url: "icjg.go.kr" },
+{ name: "『대동여지도』", url: "history.go.kr" }
+]
+},
+{
+id: "yedanpo",
+num: 10,
+category: "salt",
+room: "제2실 · 염전·갯벌과 산업변천",
+title: "10. 예단포와 미단시티 해안",
+shortTitle: "예단포·미단시티",
+lat: 37.5152,
+lng: 126.5445,
+imageFile: "yedanpo.png",
+imageCaption: "예단포 해안 산책로",
+summary: "고려시대 송나라 사신들이 예물(예단)을 싣고 드나들던 역사적 포구이자, 현대 복합리조트 개발의 부침을 간직한 해안입니다.",
+history: "고려시대 송나라·원나라와의 해상 교류가 활발하던 시기, 사신들이 국왕에게 바칠 예물(예단·禮緞)을 싣고 상륙하던 포구라 하여 '예단포'라는 이름이 유래했습니다. 2000년대 중반 인근 일대가 IFEZ '미단시티' 복합리조트 지구로 지정되었으나 금융위기와 사업자 자금난으로 오랜 기간 개발 지연과 갈등을 겪었습니다.",
+folklore: "근현대 예단포 주민들은 낮에는 비탈진 밭에서 고구마와 콩을 가꾸고, 밤이나 새벽 물때에는 횃불을 밝히거나 그물을 놓아 낙지와 꽃게를 잡는 소박한 반농반어 공동체를 이루며 살았습니다.",
+present: "예단포는 소박한 어항의 풍경과 함께 강화도·신도 방면의 서해 낙조를 감상할 수 있는 해안 둘레길·선착장 산책 명소로 정비되어 많은 방문객이 찾고 있습니다.",
+meta: {
+"분류": "역사지명 / 전통 어항 및 해안 산책로",
+"지명 유래": "고려시대 사신이 예단(예물)을 싣고 오가던 포구",
+"주요 시설": "예단포 선착장, 해안 둘레길, 어시장",
+"소재지": "인천광역시 중구 예단포1로 일대 (운북동)",
+"참고기관": "인천경제자유구역청(IFEZ)"
+},
+sources: [
+{ name: "한국향토문화전자대전", url: "grandculture.net" },
+{ name: "인천관광공사 인천투어", url: "incheon.go.kr" }
+]
+},
+{
+id: "gueup",
+num: 11,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "11. 구읍뱃터",
+shortTitle: "구읍뱃터",
+lat: 37.4932,
+lng: 126.5824,
+imageFile: "gueup.png",
+imageCaption: "영종도 구읍뱃터의 옛 모습",
+summary: "조선시대 영종진 관아가 있던 행정 중심지이자, 연륙교 개통 전까지 영종도와 육지를 잇던 유일한 관문 포구입니다.",
+history: "'구읍(舊邑)'이라는 지명은 조선 효종 때 영종진 만호영과 관아가 설치되어 영종도 행정·군사의 중심지(읍치)였던 데서 비롯되었습니다. 2000년 영종대교 개통 전까지 영종도와 인천 내륙을 잇는 핵심 여객선 선착장이었습니다.",
+folklore: "다리가 없던 시절, 영종도 주민들이 통학·출퇴근·장보기를 위해 월미도와 인천 연안부두로 건너가려면 새벽부터 구읍뱃터 대합실에 모여 배 시간을 기다려야 했습니다. 안개나 풍랑으로 배가 끊기면 육지에서 발이 묶이곤 했던 섬사람들의 애환과 추억이 깃든 관문입니다.",
+present: "대교 개통 이후 여객선 비중은 줄었으나(월미도~구읍뱃터 항로 운항 중), 월미도와 인천대교를 정면으로 마주보는 해안 산책로와 어시장, 오션뷰 숙박·카페 거리가 들어서며 영종도의 대표적인 체류형 해양 관광지로 재탄생했습니다.",
+meta: {
+"분류": "역사지명 / 전통 관문 포구 및 해양관광지구",
+"지명 유래": "조선시대 영종진 관아가 위치했던 옛 읍치(舊邑)",
+"운항 노선": "구읍뱃터 ↔ 인천 월미도 여객선 항로",
+"소재지": "인천광역시 중구 은하수로 일대 (중산동)",
+"주요 연계": "영종진공원, 씨사이드파크"
+},
+sources: [
+{ name: "한국향토문화전자대전 (구읍뱃터)", url: "grandculture.net" },
+{ name: "인천관광공사 인천투어", url: "incheon.go.kr" }
+]
+},
+{
+id: "seaside",
+num: 12,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "12. 영종 씨사이드파크",
+shortTitle: "씨사이드파크",
+lat: 37.4848,
+lng: 126.5515,
+imageFile: "seaside.png",
+imageCaption: "영종 씨사이드파크",
+summary: "조선의 영종진과 근현대 금홍염전이 이어지던 남측 해안에 조성된 약 8km의 수변문화공원으로, 과거 염전 노동을 체험할 수 있습니다.",
+history: "동쪽 끝의 군사 요충지 영종진부터 서쪽의 천일염전(금홍염전)과 갯벌까지 영종도의 역사와 산업이 응축되어 있던 해안선이었습니다. 영종하늘도시 개발 과정에서 해안 생태계를 보존하고 시민들에게 역사·휴식 공간을 돌려주기 위해 조성되어 2016년 7월 개장했습니다.",
+folklore: "과거 갯벌에서 조개를 캐고 염전에서 소금을 굽던 주민들의 삶의 터전 위에 조성된 이곳은, 단순한 놀이공원을 넘어 과거 염부들의 고된 염전 노동을 직접 체험할 수 있는 특별한 염전체험 공간을 품고 있어 세대 간 역사를 잇는 다리 역할을 합니다.",
+present: "염전체험장을 비롯해 서해 갯벌 위를 달리는 왕복 5.6km 해안 레일바이크, 18m 바다전망대, 해수족욕장, 오토캠핑장, 송산 인공폭포가 어우러져 역사와 레저가 공존하는 랜드마크로 자리 잡았습니다.",
+meta: {
+"분류": "도시공원 / 역사·생태·레저 복합 수변공원",
+"공원 면적": "1,771,000㎡ (해안선 길이 약 7.8~8km)",
+"개장일": "2016.07.01",
+"소재지": "인천광역시 중구 하늘달빛로2번길 6",
+"운영기관": "인천시설공단 영종공원사업단"
+},
+sources: [
+{ name: "인천시설공단 씨사이드파크", url: "insiseol.or.kr" },
+{ name: "인천광역시 영종구청", url: "yeongjong.go.kr" }
+]
+},
+{
+id: "eurwangni",
+num: 13,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "13. 을왕리해수욕장",
+shortTitle: "을왕리해수욕장",
+lat: 37.4468,
+lng: 126.3728,
+imageFile: "eurwangni.jpg",
+imageCaption: "을왕리 해수욕장",
+summary: "백사장 길이 약 700m, 울창한 송림과 완만한 백사장이 어우러진 용유도의 대표 국민 휴양 해변입니다.",
+history: "『대동지지』 등 고문헌에서 독립된 섬으로 기록된 용유도(龍遊島)의 대표 해변으로, 1986년 국민관광지로 지정되면서 수도권 대표 피서지로 개발되었습니다.",
+folklore: "조선시대 이 지역에 기생을 깊이 사랑한 한 선비가 있었는데, 기생이 병으로 세상을 떠나자 선비가 그녀를 그리워하며 슬피 울었다는 애틋한 사연에서 '을왕(乙旺)'이라는 지명이 유래했다는 전설이 구전됩니다. 개발 전까지는 고기잡이와 김 양식을 하던 한적한 어촌이었습니다.",
+present: "영종·용유 연륙 이후 접근성이 크게 높아져 사계절 내내 서해 낙조와 조개구이·해산물, 해양 레저를 즐기려는 방문객이 찾는 대표 관광 해변으로 운영되고 있습니다.",
+meta: {
+"분류": "국민관광지 / 해수욕장",
+"지정 연도": "1986년 국민관광지 지정",
+"백사장 규모": "길이 약 700m, 폭 200m",
+"소재지": "인천광역시 중구 용유서로302번길 16-15 (을왕동)",
+"관리기관": "인천광역시 중구청"
+},
+sources: [
+{ name: "한국관광공사 대한민국 구석구석", url: "visitkorea.or.kr" },
+{ name: "『대동지지』", url: "history.go.kr" }
+]
+},
+{
+id: "wangsan",
+num: 14,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "14. 왕산해수욕장과 왕산마리나",
+shortTitle: "왕산해변·마리나",
+lat: 37.4562,
+lng: 126.3685,
+imageFile: "wangsan.png",
+imageCaption: "왕산해수욕장",
+summary: "'왕산 낙조'라 불리던 용유8경의 절경과 현대적 요트 계류시설이 결합된 복합 해양레저 공간입니다.",
+history: "용유도 북서쪽 끝자락의 한적한 백사장 해변이었으며, 2014 인천아시안게임 요트 경기장 건립을 계기로 대규모 방파제와 계류장을 갖춘 '왕산마리나'가 조성되었습니다.",
+folklore: "예로부터 바다 너머로 붉게 물드는 일몰이 장관을 이루어 '왕산 낙조'라 불리며 용유8경 중 제1경으로 꼽혔습니다. 인근 왕산은 왕이 머물렀거나 왕의 기운이 서린 산이라는 속설에서 지명이 유래했다고 전해집니다.",
+present: "고즈넉한 백사장 피서지와 현대적인 요트·해양스포츠 거점이 공존하며, 서해의 낙조와 요트 세일링을 동시에 즐길 수 있는 해양관광 명소로 발전했습니다.",
+meta: {
+"분류": "해수욕장 / 마리나 항만시설",
+"주요 연혁": "2014 인천아시안게임 요트 경기장 조성",
+"경관 명승": "용유8경 제1경 '왕산 낙조'",
+"소재지": "인천광역시 중구 왕산마리나길 143 일대 (을왕동)",
+"운영기관": "왕산마리나 / 인천광역시 중구청"
+},
+sources: [
+{ name: "인천광역시 중구청 문화관광", url: "icjg.go.kr" },
+{ name: "인천관광공사 인천투어", url: "incheon.go.kr" }
+]
+},
+{
+id: "masian",
+num: 15,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "15. 마시안해변과 조개잡이 갯벌",
+shortTitle: "마시안해변",
+lat: 37.4315,
+lng: 126.4045,
+imageFile: "masian-main.png",
+imageCaption: "마시안해변 대표 사진",
+storyImageFile: "masian-mudflat.png",
+storyImageCaption: "마시안해변 갯벌 체험",
+summary: "썰물에는 광활한 갯벌이, 밀물에는 고운 백사장이 펼쳐져 두 가지 바다 풍경을 동시에 간직한 용유도 남측 해변입니다.",
+history: "옛 지명인 '마시란(馬鞍)'은 해변과 앞바다 섬의 지형이 마치 '말의 안장'처럼 생겼다고 하여 붙여진 이름에서 유래했습니다.",
+folklore: "용유도 덕교동과 마시안 일대 주민들은 모래와 펄이 적절히 섞인 혼성 갯벌에 바지락·동죽 종패를 함께 뿌리고 채취 시기를 엄격히 조절하는 어촌계 공동 관리 풍습을 지켜왔습니다. 연륙 이후 관광객 급증으로 무단 해루질과 상업화 난립에 따른 어민·관광객 간 갈등을 겪으며 공존 방안을 모색해 왔습니다.",
+present: "용유어촌계에서 운영하는 갯벌 체험장과 함께 해안선을 따라 개성 있는 오션뷰 베이커리 카페들이 들어서며 가족 단위 체험객과 여행객이 즐겨 찾는 명소가 되었습니다.",
+meta: {
+"분류": "해변 / 어촌체험마을",
+"지명 유래": "지형이 말의 안장(馬鞍)을 닮아 유래한 '마시란'",
+"주요 체험": "바지락·동죽 갯벌 체험",
+"소재지": "인천광역시 중구 마시란로 일대 (덕교동)",
+"운영주체": "용유어촌계"
+},
+sources: [
+{ name: "한국향토문화전자대전", url: "grandculture.net" },
+{ name: "인천관광공사 인천투어", url: "incheon.go.kr" }
+]
+},
+{
+id: "seonnyeobawi",
+num: 16,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "16. 선녀바위해수욕장",
+shortTitle: "선녀바위해변",
+lat: 37.4342,
+lng: 126.3792,
+imageFile: "seonnyeobawi.jpg",
+imageCaption: "선녀바위해수욕장",
+summary: "기도하는 여인의 형상을 닮은 기암괴석과 애틋한 비극 전설이 깃든 용유도 남단의 명승 해변입니다.",
+history: "용유도 남단 해안 절벽 아래 솟아오른 기암괴석 일대로, 예로부터 서해 뱃길을 오가는 어선들의 이정표이자 용유도의 대표적인 기암 경승지로 꼽혀 왔습니다.",
+folklore: "조선시대 영종진의 한 수군 장교가 첩실을 깊이 총애하다가 마음이 변해 소홀히 대하자, 비통함에 빠진 여인이 바닷가 절벽에서 몸을 던졌고 이후 그 자리에 여인의 모습을 닮은 바위가 솟아올랐다는 전설이 전해집니다. 밤이면 하늘에서 선녀들이 무지개를 타고 내려와 춤을 추며 놀았다는 이야기가 더해져 '선녀바위'라 불리게 되었습니다.",
+present: "기암괴석과 해안 산책 데크, 인근 어촌 식당가가 어우러져 서해의 기암 경관과 낙조를 감상하는 드라이브 코스로 인기가 높습니다.",
+meta: {
+"분류": "해수욕장 / 기암경관·설화 명소",
+"주요 경관": "선녀바위 기암괴석, 해안 절벽",
+"소재지": "인천광역시 중구 용유서로 272 일대 (을왕동)",
+"관리기관": "인천광역시 중구청"
+},
+sources: [
+{ name: "한국향토문화전자대전 (선녀바위)", url: "grandculture.net" },
+{ name: "인천투어", url: "incheon.go.kr" }
+]
+},
+{
+id: "muuido",
+num: 17,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "17. 무의도 (하나개해변·호룡곡산)",
+shortTitle: "무의도·무의대교",
+lat: 37.3915,
+lng: 126.4152,
+imageFiles: ["muuido-hanagae.jpg", "muuido.jpg"],
+imageCaptions: ["하나개해수욕장 해변 시설", "무의도 해안 풍경"],
+summary: "장군복을 입고 춤추는 형상에서 이름이 유래한 섬으로, 2019년 무의대교 개통으로 육지와 연결된 트레킹·해변 섬입니다.",
+history: "2019년 4월 무의대교가 개통되기 전까지는 용유도 잠진도선착장에서 도선(카페리)을 타고 건너야만 닿을 수 있던 독립된 도서였습니다. 개통 직후 왕복 2차로 도로에 주말 차량이 한꺼번에 몰리며 극심한 교통 마비와 환경 훼손 논란을 겪기도 했습니다.",
+folklore: "예로부터 어부들이 안개 낀 날 배를 타고 지나다 섬을 바라보면 마치 장군복을 입은 무사나 선녀가 춤을 추는 모습처럼 보인다 하여 '무의도(舞衣島)'라 불렸다는 전설이 전해집니다. 호룡곡산(244m)과 국사봉에서는 매년 주민들이 모여 마을의 액운을 막고 풍어를 비는 전통 당제를 지내 왔습니다.",
+present: "하나개해수욕장 해상관광탐방로와 소무의도 인도교('무의바다누리길')가 조성되어 서해의 기암절벽과 갯벌을 걷는 수도권 대표 섬 트레킹 명소로 자리매김했습니다.",
+meta: {
+"분류": "연륙도서 / 해양관광·트레킹 명소",
+"연륙 연혁": "2019.04.30 무의대교 개통 (잠진도~무의도 연결)",
+"주요 명소": "하나개해수욕장, 호룡곡산, 소무의도 무의바다누리길",
+"소재지": "인천광역시 중구 무의동 일대",
+"관리기관": "인천광역시 중구청"
+},
+sources: [
+{ name: "인천광역시 중구청", url: "icjg.go.kr" },
+{ name: "한국향토문화전자대전", url: "grandculture.net" }
+]
+},
+{
+id: "airport",
+num: 18,
+category: "modern",
+room: "제4실 · 간척과 현대관문",
+title: "18. 인천국제공항",
+shortTitle: "인천국제공항",
+lat: 37.4602,
+lng: 126.4407,
+imageFiles: ["airport-approach.jpg", "airport-terminal-2020.jpg"],
+imageCaptions: ["2004년 인천공항 항공 사진", "인천공항 여객터미널 내부"],
+summary: "영종도·용유도·삼목도·신불도 사이의 광활한 갯벌을 간척해 건설된 대한민국의 대표 글로벌 허브 공항입니다.",
+history: "1992년 11월 수도권 신공항 건설 사업이 착공되면서 네 섬 사이의 바다와 갯벌 약 5,600만㎡를 방조제로 막아 매립했고, 2001년 3월 29일 정식 개항했습니다.",
+folklore: "공항 활주로가 들어선 자리에는 본래 네 개의 독립된 섬과 그 사이에서 굴·바지락·낙지를 캐고 염전을 일구던 수백 가구 원주민들의 삶이 있었습니다. 국책사업 추진 과정에서 고향 땅과 조상 묘, 갯벌 어업권을 잃게 된 원주민들의 이주·보상 갈등과 환경단체의 갯벌 보존 투쟁이라는 진통을 거쳐 탄생한 현대사의 현장입니다.",
+present: "제1·제2여객터미널과 4단계 확장 사업을 거쳐 연간 여객 1억 명 이상을 수용하는 세계 최고 수준의 허브 공항으로 성장하며 조용한 섬이었던 영종도를 국제도시로 탈바꿈시켰습니다.",
+meta: {
+"분류": "국가기간교통시설 / 국제공항",
+"주요 연혁": "1992.11 착공 / 2001.03.29 개항",
+"지리적 변화": "영종도·용유도·삼목도·신불도 간척 통합",
+"소재지": "인천광역시 중구 공항로 272 (운서동)",
+"운영기관": "인천국제공항공사"
+},
+sources: [
+{ name: "인천국제공항공사 공식 홈페이지", url: "airport.kr" },
+{ name: "국가기록원 인천국제공항 건설 기록", url: "archives.go.kr" }
+]
+},
+{
+id: "yeongjongbridge",
+num: 19,
+category: "modern",
+room: "제4실 · 간척과 현대관문",
+title: "19. 영종대교",
+shortTitle: "영종대교",
+lat: 37.5452,
+lng: 126.5785,
+imageFile: "yeongjongdaegyo.png",
+imageCaption: "영종대교",
+summary: "영종도(운북동)와 인천 서구(경서동)를 최초로 직접 연결한 총연장 4,420m의 세계 최초 3차원 자정식 현수교입니다.",
+history: "인천국제공항 개항에 대비해 1993년 12월 착공, 2000년 11월 개통되면서 반만년 역사상 처음으로 영종도가 육지와 상시 연결되는 전환점을 맞았습니다.",
+folklore: "다리가 놓이기 전 운북동과 경서동·율도 사이 바다에서는 어민들이 갯벌에서 새우·망둥어·조개를 잡아 생계를 이었으며, 주민들은 배 시간에 얽매인 삶을 살았습니다. 그러나 국내 최초 민자 SOC로 건설되면서 어업권 상실 갈등과 더불어 개통 후 비싼 민자 통행료와 최소운영수입보장(MRG) 문제를 둘러싼 주민 통행료 인하 운동이 수십 년간 이어졌습니다.",
+present: "상층(도로 6차로)과 하층(도로 4차로 및 공항철도 복선)으로 구성된 복층 교량으로서 공항과 수도권을 잇는 대동맥 역할을 수행하고 있습니다.",
+meta: {
+"분류": "해상교량 / 세계 최초 3차원 자정식 복층 현수교",
+"교량 규모": "총연장 4,420m (상층 6차로, 하층 4차로·철도 복선)",
+"개통일": "2000.11.21",
+"소재지": "인천광역시 중구 운북동 ~ 서구 경서동",
+"운영기관": "신공항하이웨이(주)"
+},
+sources: [
+{ name: "신공항하이웨이", url: "hiway21.com" },
+{ name: "국토교통부 교량현황", url: "molit.go.kr" }
+]
+},
+{
+id: "incheonbridge",
+num: 20,
+category: "modern",
+room: "제4실 · 간척과 현대관문",
+title: "20. 인천대교",
+shortTitle: "인천대교",
+lat: 37.4165,
+lng: 126.5655,
+imageFile: "incheonbridge-progress.jpg",
+imageCaption: "개통 전 공사 중인 인천대교 (2008)",
+summary: "영종도 남단(운남동·송산)과 송도국제도시를 잇는 총연장 21.38km의 국내 최장 해상 사장교이자 현대 토목의 랜드마크입니다.",
+history: "인천국제공항에서 수도권 남부 및 서울 강남권으로 이동하는 거리를 획기적으로 단축하기 위해 2005년 6월 착공, 2009년 10월 개통했습니다.",
+folklore: "접속부인 운남동·송산 일대는 1940년대까지도 갯벌 흙을 끓여 소금을 얻던 전통 '자염'과 반농반어 공동체, 풍어제 풍습이 살아 있던 곳입니다. 건설 과정에서는 저어새 서식지 훼손을 우려한 환경단체의 반대, 어업권 보상 협상, 그리고 이후 제3연륙교 착공 지연을 불러온 민자 협약의 '경쟁방지조항' 논란 등 치열한 갈등의 역사를 거쳤습니다.",
+present: "주탑 높이 238.5m, 주경간장 800m의 웅장한 사장교 경관을 자랑하며, 영국 <컨스트럭션 뉴스> 선정 '세계 10대 경이로운 건설 프로젝트'에 이름을 올린 영종도의 대표 랜드마크입니다.",
+meta: {
+"분류": "해상교량 / 국내 최장 사장교",
+"교량 규모": "총연장 21.38km, 주탑 높이 238.5m, 주경간장 800m",
+"개통일": "2009.10.19",
+"소재지": "인천광역시 중구 운남동 ~ 연수구 송도동",
+"운영기관": "인천대교(주)"
+},
+sources: [
+{ name: "인천대교(주) 공식 홈페이지", url: "incheonbridge.com" },
+{ name: "국토교통부", url: "molit.go.kr" }
+]
+},
+{
+id: "haneulcity",
+num: 21,
+category: "modern",
+room: "제4실 · 간척과 현대관문",
+title: "21. 영종하늘도시 (운서·중산동)",
+shortTitle: "영종하늘도시",
+lat: 37.4925,
+lng: 126.5558,
+imageFile: "haneulcity.png",
+summary: "과거 논밭과 염전, 구릉지였던 영종도 동·남부 일대에 조성된 인천경제자유구역(IFEZ)의 핵심 자족형 국제신도시입니다.",
+history: "2003년 8월 인천경제자유구역(IFEZ) 지정과 함께 대규모 택지 및 국제업무·물류 도시 개발이 시작되었습니다.",
+folklore: "아파트 단지가 들어선 중산동·운서동 내륙은 과거 구릉지 사이로 농사를 짓던 수십 개의 작은 자연부락(큰말, 작은말, 전소마을 등)과 염전이 어우러진 농어촌이었습니다. 명절이면 마을회관에 모여 농악을 즐기고 품앗이로 모내기와 소금 수확을 돕던 공동체가 택지 개발로 사라지면서 원주민 이주·보상 갈등과 초기 기반 시설 부족 민원을 거쳐 정착되었습니다.",
+present: "주거단지와 국제업무·물류 시설, 그리고 해안선을 따라 조성된 씨사이드파크와 영종역사관이 어우러지며 인구 12만 명을 넘어선 미래형 해안 도시로 성장하고 있습니다.",
+meta: {
+"분류": "인천경제자유구역(IFEZ) / 계획 신도시",
+"구역 지정일": "2003.08.11",
+"주요 특징": "과거 농어촌 자연부락·염전 지대의 현대 도시화",
+"소재지": "인천광역시 중구 운서동·중산동·운남동 일대",
+"추진기관": "인천경제자유구역청(IFEZ) / 한국토지주택공사(LH)"
+},
+sources: [
+{ name: "인천경제자유구역청(IFEZ)", url: "ifez.go.kr" },
+{ name: "한국토지주택공사(LH)", url: "lh.or.kr" }
+]
+},
+{
+id: "silmido",
+num: 22,
+category: "heritage",
+room: "제1실 · 역사유적과 고찰",
+title: "22. 실미도",
+shortTitle: "실미도",
+lat: 37.4008601,
+lng: 126.3917256,
+imageFiles: ["silmido-past.png", "silmido-present.png"],
+imageCaptions: ["실미도 과거 사진", "실미도 현재 사진"],
+summary: "무의도에 딸린 무인도로, 1968년 창설된 실미도 부대의 훈련 장소이자 한국 현대사의 아픈 기억이 남은 섬입니다.",
+history: "한국향토문화전자대전은 대북 특수공작을 목적으로 창설된 실미도 부대가 1968년부터 이 섬에서 훈련했으며, 1971년 8월 23일 부대원들이 섬을 탈출하면서 사건이 발생했다고 기록합니다.",
+folklore: "한국향토문화전자대전은 실미도 사건을 냉전기 반공 이데올로기와 국가의 인권 유린을 보여주는 사례로 평가합니다. 대중문화 속 이미지에만 머무르지 않고, 공공 기록에 남은 사건과 희생의 역사를 함께 살펴봅니다.",
+present: "한국관광공사는 실미도를 무의도에 딸린 무인도로 소개하며, 썰물 때 무의도와 갯벌로 이어진다고 안내합니다. 방문 전 물때와 출입 정보를 확인해 안전에 유의하세요.",
+meta: {
+"분류": "섬 / 근현대사 현장",
+"소재지": "인천광역시 영종구 용유동 실미도",
+"좌표 기준": "OpenStreetMap 실미도 지형 중심"
+},
+sources: [
+{ name: "한국향토문화전자대전 (실미도 사건)", url: "https://www.grandculture.net/michuhol/toc/GC04700646" },
+{ name: "한국관광공사 대한민국 구석구석 (실미도)", url: "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a2d486ff-04c6-475f-8ee0-9a6a83a9f6d0" },
+{ name: "OpenStreetMap (좌표)", url: "https://www.openstreetmap.org/?mlat=37.4008601&mlon=126.3917256#map=15/37.4008601/126.3917256" }
+]
+},
+{
+id: "gwangmyeong-port",
+num: 23,
+category: "coastal",
+room: "제3실 · 포구와 해양문화",
+title: "23. 광명항 (샘꾸미)",
+shortTitle: "광명항",
+lat: 37.3748414,
+lng: 126.4363211,
+imageFile: "gwangmyeong-port.png",
+imageCaption: "광명항과 소무의도 인도교",
+summary: "소무의도로 건너가는 배가 오가던 포구에서, 인도교와 무의바다누리길로 이어지는 섬 여행의 관문으로 바뀐 해안마을입니다.",
+history: "광명항은 소무의도를 마주 보는 무의도 남쪽 항구입니다. 과거에는 소무의도로 건너가는 배가 오가던 선착장이었고, 지금은 마을버스 종점과 소무의도 인도교의 입구로 역할이 바뀌었습니다.",
+folklore: "영종구 관광 안내는 광명항 주변에 예전 새우와 민어가 풍부해 일본으로 수출하기도 했으며, 오늘날에는 꽃게·소라·주꾸미를 잡는 마을 어부와 낚시인들이 찾는 곳이라고 소개합니다.",
+present: "광명항에서 소무의도 인도교를 건너면 무의바다누리길로 이어지고, 호룡곡산 탐방로도 가까이 만날 수 있습니다. 어촌의 생업 공간이 섬 여행의 출발점으로 변화한 모습을 살펴볼 수 있습니다.",
+meta: {
+"분류": "항구 / 어촌 생활·섬 관광 관문",
+"소재지": "인천광역시 영종구 대무의로 523-2",
+"좌표 기준": "OpenStreetMap 광명항(샘꾸미) 정류장"
+},
+sources: [
+{ name: "인천광역시 영종구청 관광 안내 (광명항)", url: "https://www.yeongjong.go.kr/tour/theme_tour/view.do?trspt_sn=184" },
+{ name: "한국관광공사 대한민국 구석구석 (광명항)", url: "https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=626f74f6-7610-4c2e-ad57-66053719618f" },
+{ name: "OpenStreetMap (좌표)", url: "https://www.openstreetmap.org/?mlat=37.3748414&mlon=126.4363211#map=17/37.3748414/126.4363211" }
+]
+},
+{
+id: "yongyu-maglev",
+num: 24,
+category: "modern",
+room: "제4실 · 간척과 현대관문",
+title: "24. 용유역과 자기부상철도",
+shortTitle: "용유역·자기부상",
+lat: 37.4248235,
+lng: 126.4236166,
+imageFile: "yongyu-station.png",
+imageCaption: "용유역과 인천공항 자기부상철도",
+summary: "공항과 용유역을 잇는 6.1km 도시형 자기부상철도 시범노선의 종점입니다.",
+history: "인천공항 자기부상철도는 도시형 자기부상열차 실용화 시범노선으로 건설되어 2016년 2월 3일 개통했습니다. 2022년 운행을 잠정 중단한 뒤 2025년 10월 운행을 재개해, 새로운 교통기술의 실험과 운영 변화가 함께 기록된 장소가 되었습니다.",
+folklore: "용유역은 영종도의 변화가 공항과 도로 건설에 그치지 않고, 공항과 해안 관광지를 잇는 새로운 교통기술의 도입으로도 이어졌음을 보여줍니다. 운영 중단과 재개 과정은 기술의 가능성과 지속 가능한 운영을 함께 생각하게 합니다.",
+present: "용유역은 인천공항 자기부상철도의 종점입니다. 운행 일정과 이용 정보는 변경될 수 있으므로 방문 전 운영기관의 최신 안내를 확인하세요.",
+meta: {
+"분류": "철도 / 도시형 자기부상열차 시범노선",
+"노선": "인천공항1터미널역 ~ 용유역, 6.1km",
+"개통일": "2016.02.03",
+"좌표 기준": "OpenStreetMap 용유역 위치"
+},
+sources: [
+{ name: "바다온 (인천공항 자기부상열차)", url: "https://badaon.or.kr/seantour_map/travel/destination/detail.do?destId=FCID112276" },
+{ name: "인천투데이 (개통 및 운행 재개 연혁)", url: "https://www.incheontoday.com/news/articleView.html?idxno=314874" },
+{ name: "OpenStreetMap (용유역 좌표)", url: "https://www.openstreetmap.org/?mlat=37.4248235&mlon=126.4236166#map=16/37.4248235/126.4236166" }
+]
+}
+];
+let map;
+let infoWindow;
+const markersMap = new Map();
+let activeFilter = "all";
+let focusMode = false;
+let selectedId = YEONGJONG_SPOTS[0].id;
+const spotSpeechSupported = typeof window.speechSynthesis !== "undefined" &&
+  typeof window.SpeechSynthesisUtterance === "function";
+let activeSpotUtterance = null;
+let activeSpotSpeechId = null;
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (char) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+  });
+}
+
+function getImagePath(spot, index) {
+  const fileName = (spot.imageFiles && spot.imageFiles[index || 0]) ||
+    spot.imageFile || encodeURIComponent(spot.id) + ".jpg";
+  return new URL("images/" + fileName, document.baseURI).href;
+}
+
+function updateSelectedStyles(spot) {
+  document.querySelectorAll(".place-chip").forEach(function (button) {
+    button.classList.toggle("active", button.dataset.id === spot.id);
+  });
+  document.querySelectorAll(".marker-photo-frame, .pin-badge, .marker-label, .marker-wrap").forEach(function (element) {
+    element.classList.toggle("selected", element.dataset.id === spot.id);
+    element.classList.toggle("focus-selected", focusMode && element.dataset.id === spot.id);
+  });
+}
+
+function updateSpotSpeechControl(spotId, isSpeaking, statusText) {
+  const button = document.getElementById("spotSpeechButton");
+  const status = document.getElementById("spotSpeechStatus");
+  if (!button || button.dataset.spotId !== spotId) return;
+  button.textContent = isSpeaking ? "설명 중지" : "이 장소 설명 듣기";
+  button.setAttribute("aria-pressed", String(isSpeaking));
+  status.textContent = statusText;
+}
+
+function stopSpotSpeech(statusText) {
+  if (!activeSpotUtterance) return;
+  const stoppedSpotId = activeSpotSpeechId;
+  activeSpotUtterance = null;
+  activeSpotSpeechId = null;
+  updateSpotSpeechControl(stoppedSpotId, false, statusText || "");
+  window.speechSynthesis.cancel();
+}
+
+function speakSpot(spot) {
+  if (!spotSpeechSupported) return;
+  if (activeSpotUtterance) stopSpotSpeech("");
+
+  const utterance = new window.SpeechSynthesisUtterance(
+    [spot.shortTitle || spot.title, spot.summary, spot.history].filter(Boolean).join(". ")
+  );
+  utterance.lang = "ko-KR";
+  utterance.rate = 0.95;
+  const koreanVoice = window.speechSynthesis.getVoices().find(function (voice) {
+    return voice.lang.toLowerCase().indexOf("ko") === 0;
+  });
+  if (koreanVoice) utterance.voice = koreanVoice;
+  utterance.onend = function () {
+    if (activeSpotUtterance !== utterance) return;
+    activeSpotUtterance = null;
+    activeSpotSpeechId = null;
+    updateSpotSpeechControl(spot.id, false, "음성 안내가 끝났습니다.");
+  };
+  utterance.onerror = function (event) {
+    if (activeSpotUtterance !== utterance ||
+        event.error === "canceled" || event.error === "interrupted") return;
+    activeSpotUtterance = null;
+    activeSpotSpeechId = null;
+    updateSpotSpeechControl(spot.id, false, "음성 안내를 재생하지 못했습니다.");
+  };
+
+  activeSpotUtterance = utterance;
+  activeSpotSpeechId = spot.id;
+  updateSpotSpeechControl(spot.id, true, "장소 소개와 역사를 한국어 음성으로 안내합니다.");
+  window.speechSynthesis.speak(utterance);
+}
+
+function renderDetailPanel(spot) {
+  if (!spot) return;
+  if (activeSpotUtterance && activeSpotSpeechId !== spot.id) stopSpotSpeech("");
+  selectedId = spot.id;
+  updateSelectedStyles(spot);
+  updateMarkerVisibility();
+  const spotSpeechIsActive = activeSpotSpeechId === spot.id && !!activeSpotUtterance;
+
+  const imageFiles = spot.imageFiles || (spot.imageFile ? [spot.imageFile] : []);
+  const imageGallery = imageFiles.length
+    ? imageFiles.map(function (fileName, index) {
+      const caption = (spot.imageCaptions && spot.imageCaptions[index]) ||
+        spot.imageCaption || spot.shortTitle + " · 현장 사진";
+      return '<figure class="spot-image-figure"><img class="spot-image" src="' +
+        escapeHtml(getImagePath(spot, index)) + '" data-image-file="' + escapeHtml(fileName) +
+        '" alt="' + escapeHtml(spot.title) +
+        ' 사진" loading="lazy"><figcaption class="image-caption">' +
+        escapeHtml(caption) + "</figcaption></figure>";
+    }).join("")
+    : '<figure class="spot-image-figure"><div class="image-placeholder">' +
+      '<span class="image-placeholder-mark" aria-hidden="true">+</span>' +
+      '<span>' + escapeHtml(spot.imagePlaceholder || "현장 사진 자료가 없습니다.") +
+      '</span></div><figcaption class="image-caption">' +
+      escapeHtml(spot.imageCaption || spot.shortTitle + " · 사진 자료") +
+      "</figcaption></figure>";
+  const storyImage = spot.storyImageFile ?
+    '<figure class="spot-image-figure"><img class="spot-image" src="' +
+    escapeHtml(new URL("images/" + spot.storyImageFile, document.baseURI).href) +
+    '" data-image-file="' + escapeHtml(spot.storyImageFile) + '" alt="' +
+    escapeHtml(spot.storyImageCaption || spot.title) + '" loading="lazy">' +
+    '<figcaption class="image-caption">' +
+    escapeHtml(spot.storyImageCaption || spot.shortTitle + " · 현장 사진") +
+    "</figcaption></figure>" : "";
+  const metaRows = Object.entries(spot.meta || {}).map(function (entry) {
+    return "<tr><th>" + escapeHtml(entry[0]) + "</th><td>" + escapeHtml(entry[1]) + "</td></tr>";
+  }).join("");
+  const sourceLinks = (spot.sources || []).map(function (source) {
+    const url = /^https?:\/\//i.test(source.url) ? source.url : "https://" + source.url;
+    return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' +
+      escapeHtml(source.name) + "</a>";
+  }).join(" · ");
+
+  const detailContent = document.getElementById("detailContent");
+  detailContent.dataset.category = spot.category;
+  detailContent.innerHTML =
+    '<span class="badge">' + escapeHtml(spot.room) + "</span>" +
+    '<h2 class="detail-title">' + escapeHtml(spot.title) + "</h2>" +
+    '<p class="detail-summary">' + escapeHtml(spot.summary) + "</p>" +
+    '<div class="detail-speech-control">' +
+    '<button class="detail-speech-button" id="spotSpeechButton" data-spot-id="' +
+    escapeHtml(spot.id) + '" type="button" aria-pressed="' + spotSpeechIsActive + '"' +
+    (spotSpeechSupported ? "" : " disabled") + ">" +
+    (spotSpeechIsActive ? "설명 중지" : "이 장소 설명 듣기") + "</button>" +
+    '<span class="detail-speech-status" id="spotSpeechStatus" role="status" aria-live="polite">' +
+    (spotSpeechSupported
+      ? (spotSpeechIsActive ? "장소 설명을 재생 중입니다." : "")
+      : "이 브라우저에서는 음성 안내를 지원하지 않습니다.") + "</span></div>" +
+    '<div class="hero-image-wrap">' + imageGallery + "</div>" +
+    '<section class="story-box"><h3>📜 과거의 기록 (고문헌 사료 및 역사적 배경)</h3><p>' +
+    escapeHtml(spot.history) + "</p></section>" +
+    '<section class="story-box folklore"><h3>🏮 전설·속설과 원주민 생활풍습 · 개발 갈등사</h3><p>' +
+    escapeHtml(spot.folklore) + "</p>" + storyImage + "</section>" +
+    '<section class="story-box present"><h3>🌿 현재의 모습 (보존과 변화)</h3><p>' +
+    escapeHtml(spot.present) + "</p></section>" +
+    '<table class="meta-table"><tbody>' + metaRows + "</tbody></table>" +
+    '<div class="source-footer">참고 사료 및 자료 출처: ' + sourceLinks + "</div>";
+
+  if (spotSpeechSupported) {
+    document.getElementById("spotSpeechButton").addEventListener("click", function () {
+      if (activeSpotUtterance && activeSpotSpeechId === spot.id) {
+        stopSpotSpeech("음성 안내를 중지했습니다.");
+      } else {
+        speakSpot(spot);
+      }
+    });
+  }
+
+  document.querySelectorAll("#detailContent img[data-image-file]").forEach(function (image) {
+    image.addEventListener("error", function () {
+      const guide = document.createElement("div");
+      guide.className = "img-missing-guide";
+      guide.textContent = "사진 파일을 images/" + image.dataset.imageFile +
+        " 경로에 추가하면 표시됩니다.";
+      image.replaceWith(guide);
+    }, { once: true });
+  });
+
+  document.getElementById("archivePanel").scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderChips(spots) {
+  const chipList = document.getElementById("chipList");
+  chipList.innerHTML = spots.map(function (spot) {
+    return '<button type="button" class="place-chip' +
+      (spot.id === selectedId ? " active" : "") +
+      '" data-id="' + escapeHtml(spot.id) + '" data-category="' +
+      escapeHtml(spot.category) + '">' + escapeHtml(spot.title) + "</button>";
+  }).join("");
+  chipList.querySelectorAll(".place-chip").forEach(function (button) {
+    button.addEventListener("click", function () {
+      const target = YEONGJONG_SPOTS.find(function (spot) { return spot.id === button.dataset.id; });
+      if (target) focusSpot(target);
+    });
+  });
+}
+
+function createMarkerIcon(spot) {
+  const isFocusSelected = focusMode && spot.id === selectedId;
+  const markerPhoto = spot.imagePlaceholder
+      ? '<span class="marker-placeholder-mark" aria-hidden="true">+</span>'
+      : '<img src="' + escapeHtml(getImagePath(spot)) + '" alt="' +
+        escapeHtml(spot.shortTitle || spot.title) + '" onerror="this.style.display=\'none\'">';
+  return {
+    content: '<div class="marker-wrap' +
+      (isFocusSelected ? " focus-selected" : "") +
+      '" data-id="' + escapeHtml(spot.id) + '" title="' + escapeHtml(spot.title) + '">' +
+      '<div class="marker-photo-frame' + (spot.id === selectedId ? " selected" : "") +
+      (spot.imagePlaceholder ? " placeholder" : "") +
+      '" data-id="' + escapeHtml(spot.id) + '">' +
+      markerPhoto +
+      '<span class="marker-number">' + spot.num + "</span></div>" +
+      '<div class="marker-label" data-id="' + escapeHtml(spot.id) + '">' +
+      escapeHtml(spot.shortTitle || spot.title) + "</div></div>",
+    size: new naver.maps.Size(isFocusSelected ? 190 : 170, isFocusSelected ? 128 : 72),
+    anchor: new naver.maps.Point(isFocusSelected ? 95 : 85, isFocusSelected ? 112 : 52)
+  };
+}
+
+function renderMarkers() {
+  YEONGJONG_SPOTS.forEach(function (spot) {
+    const marker = new naver.maps.Marker({
+      position: new naver.maps.LatLng(spot.lat, spot.lng),
+      map: isSpotVisible(spot) ? map : null,
+      title: spot.shortTitle || spot.title,
+      clickable: true,
+      icon: createMarkerIcon(spot)
+    });
+    naver.maps.Event.addListener(marker, "click", function () { focusSpot(spot); });
+    markersMap.set(spot.id, marker);
+  });
+}
+
+function focusSpot(spot) {
+  if (!spot) return;
+  renderDetailPanel(spot);
+  const marker = markersMap.get(spot.id);
+  if (!map || !marker) return;
+  map.panTo(marker.getPosition());
+  if (focusMode || marker.getMap() !== map) {
+    infoWindow.close();
+    return;
+  }
+  infoWindow.setContent(
+    '<div style="padding:10px 12px;max-width:250px">' +
+    "<strong>" + escapeHtml(spot.title) + "</strong><br>" +
+    '<span style="font-size:12px;color:#475569">' + escapeHtml(spot.summary) + "</span></div>"
+  );
+  infoWindow.open(map, marker);
+}
+
+function applyFilter(filter) {
+  activeFilter = filter;
+  const filtered = filter === "all"
+    ? YEONGJONG_SPOTS
+    : YEONGJONG_SPOTS.filter(function (spot) { return spot.category === filter; });
+
+  document.querySelectorAll(".filter-btn").forEach(function (button) {
+    button.classList.toggle("active", button.dataset.filter === filter);
+  });
+  document.getElementById("countBadge").textContent =
+    "현재 표시 중: " + filtered.length + "개 거점";
+  renderChips(filtered);
+  if (filtered.length) {
+    const selected = filtered.find(function (spot) { return spot.id === selectedId; }) || filtered[0];
+    focusSpot(selected);
+  } else {
+    updateMarkerVisibility();
+  }
+}
+
+function isSpotVisible(spot) {
+  if (focusMode) return spot.id === selectedId;
+  return activeFilter === "all" || spot.category === activeFilter;
+}
+
+function updateMarkerVisibility() {
+  markersMap.forEach(function (marker, id) {
+    const spot = YEONGJONG_SPOTS.find(function (item) { return item.id === id; });
+    if (spot) marker.setIcon(createMarkerIcon(spot));
+    marker.setMap(spot && isSpotVisible(spot) ? map : null);
+  });
+}
+
+function showMapError(message) {
+  const mapElement = document.getElementById("map");
+  mapElement.innerHTML = "";
+  const error = document.createElement("div");
+  error.className = "img-missing-guide";
+  error.textContent = message;
+  mapElement.appendChild(error);
+}
+
+function initNaverMap() {
+  if (!window.naver || !window.naver.maps || !window.naver.maps.Map) {
+    showMapError("네이버 지도 API를 불러오지 못했습니다. 네트워크와 Web 서비스 URL 설정을 확인해 주세요.");
+    return;
+  }
+  if (map) return;
+
+  const spotBounds = new naver.maps.LatLngBounds();
+  YEONGJONG_SPOTS.forEach(function (spot) {
+    spotBounds.extend(new naver.maps.LatLng(spot.lat, spot.lng));
+  });
+
+  map = new naver.maps.Map("map", {
+    bounds: spotBounds,
+    maxBounds: new naver.maps.LatLngBounds(
+      new naver.maps.LatLng(37.37, 126.34),
+      new naver.maps.LatLng(37.57, 126.61)
+    ),
+    minZoom: 9,
+    maxZoom: 18,
+    padding: { top: 48, right: 90, bottom: 56, left: 90 },
+    zoomControl: true,
+    zoomControlOptions: { position: naver.maps.Position.TOP_RIGHT }
+  });
+  infoWindow = new naver.maps.InfoWindow({ borderWidth: 0 });
+  renderMarkers();
+  naver.maps.Event.addListener(map, "click", function () { infoWindow.close(); });
+  focusSpot(YEONGJONG_SPOTS[0]);
+}
+
+window.navermap_authFailure = function () {
+  showMapError("네이버 지도 인증에 실패했습니다. 네이버 클라우드 콘솔의 Web 서비스 URL에 현재 접속 도메인을 등록했는지 확인해 주세요.");
+};
+
+const spotFocusButton = document.getElementById("spotFocusButton");
+const distancePanelButton = document.getElementById("distancePanelButton");
+const distancePanel = document.getElementById("distancePanel");
+const routePanelButton = document.getElementById("routePanelButton");
+const routePanel = document.getElementById("routePanel");
+const distanceSearchForm = document.getElementById("distanceSearchForm");
+const distanceSearchInput = document.getElementById("distanceSearchInput");
+const distanceSearchSubmit = document.getElementById("distanceSearchSubmit");
+const distanceSearchStatus = document.getElementById("distanceSearchStatus");
+const distanceResultList = document.getElementById("distanceResultList");
+const distanceResult = document.getElementById("distanceResult");
+const YEONGJONG_REFERENCE = {
+  name: "영종역 (대표 기준점)",
+  lat: 37.5117671,
+  lng: 126.52452
+};
+const LOCAL_DISTANCE_PLACES = [{
+  name: "군산대학교",
+  aliases: ["군산대학교", "군산 대학교", "군산대"],
+  address: "전북특별자치도 군산시 대학로 558",
+  lat: 35.9456011,
+  lng: 126.6802365,
+  source: "OpenStreetMap",
+  sourceUrl: "https://www.openstreetmap.org/?mlat=35.9456011&mlon=126.6802365#map=17/35.9456011/126.6802365"
+}];
+const geocodeCache = new Map();
+
+spotFocusButton.addEventListener("click", function () {
+  setFocusMode(!focusMode);
+});
+
+function setFocusMode(enabled) {
+  focusMode = enabled;
+  const label = focusMode ? "현재 필터 마커 보기" : "선택 장소만 강조";
+  spotFocusButton.textContent = label;
+  spotFocusButton.setAttribute("aria-label", label);
+  spotFocusButton.setAttribute("aria-pressed", String(focusMode));
+  if (focusMode && infoWindow) infoWindow.close();
+  const selectedSpot = YEONGJONG_SPOTS.find(function (spot) { return spot.id === selectedId; });
+  if (selectedSpot) updateSelectedStyles(selectedSpot);
+  updateMarkerVisibility();
+}
+
+distancePanelButton.addEventListener("click", function () {
+  const isOpening = distancePanel.hidden;
+  distancePanel.hidden = !isOpening;
+  distancePanelButton.setAttribute("aria-expanded", String(isOpening));
+  if (isOpening) {
+    routePanel.hidden = true;
+    routePanelButton.setAttribute("aria-expanded", "false");
+    distanceSearchInput.focus();
+  }
+});
+
+routePanelButton.addEventListener("click", function () {
+  const isOpening = routePanel.hidden;
+  routePanel.hidden = !isOpening;
+  routePanelButton.setAttribute("aria-expanded", String(isOpening));
+  if (isOpening) {
+    distancePanel.hidden = true;
+    distancePanelButton.setAttribute("aria-expanded", "false");
+    routePanel.querySelector(".route-stop-button").focus();
+  }
+});
+
+routePanel.addEventListener("click", function (event) {
+  const button = event.target.closest(".route-stop-button[data-spot-id]");
+  if (!button || !routePanel.contains(button)) return;
+  const spot = YEONGJONG_SPOTS.find(function (item) { return item.id === button.dataset.spotId; });
+  if (!spot) return;
+
+  if (activeFilter !== "all" && activeFilter !== spot.category) {
+    applyFilter(spot.category);
+  }
+  focusSpot(spot);
+  setFocusMode(true);
+});
+
+function calculateStraightLineDistanceKm(lat1, lng1, lat2, lng2) {
+  const toRadians = function (degrees) { return degrees * Math.PI / 180; };
+  const latitudeDelta = toRadians(lat2 - lat1);
+  const longitudeDelta = toRadians(lng2 - lng1);
+  const haversine = Math.sin(latitudeDelta / 2) * Math.sin(latitudeDelta / 2) +
+    Math.cos(toRadians(lat1)) * Math.cos(toRadians(lat2)) *
+    Math.sin(longitudeDelta / 2) * Math.sin(longitudeDelta / 2);
+  return 6371.0088 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
+
+function normalizeDistanceQuery(query) {
+  return query.normalize("NFKC").toLocaleLowerCase("ko-KR").replace(/\s+/g, "");
+}
+
+function showDistanceForAddress(address, sourceDetails) {
+  const latitude = Number(address.y !== undefined ? address.y : address.lat);
+  const longitude = Number(address.x !== undefined ? address.x : address.lng);
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+    distanceSearchStatus.textContent = "주소 좌표를 확인할 수 없어 거리를 계산하지 못했습니다.";
+    return;
+  }
+
+  const distanceKm = calculateStraightLineDistanceKm(
+    YEONGJONG_REFERENCE.lat,
+    YEONGJONG_REFERENCE.lng,
+    latitude,
+    longitude
+  );
+  const distanceText = distanceKm < 1
+    ? Math.round(distanceKm * 1000) + "m (" + distanceKm.toFixed(2) + "km)"
+    : distanceKm.toFixed(2) + "km";
+  const addressName = address.roadAddress || address.jibunAddress ||
+    address.englishAddress || address.address || "검색 장소";
+  distanceResult.textContent = "";
+  const resultCard = document.createElement("p");
+  resultCard.className = "distance-result";
+  resultCard.textContent = (sourceDetails && sourceDetails.name
+    ? sourceDetails.name + " · "
+    : "") + addressName + "에서 " + YEONGJONG_REFERENCE.name +
+    "까지의 직선거리는 약 " + distanceText + "입니다. 도로 이동 거리가 아닙니다.";
+  if (sourceDetails && sourceDetails.source) {
+    resultCard.appendChild(document.createElement("br"));
+    const sourceLink = document.createElement("a");
+    sourceLink.href = sourceDetails.sourceUrl;
+    sourceLink.target = "_blank";
+    sourceLink.rel = "noopener noreferrer";
+    sourceLink.textContent = "좌표 출처: " + sourceDetails.source;
+    resultCard.appendChild(sourceLink);
+  }
+  distanceResult.appendChild(resultCard);
+}
+
+function renderAddressOptions(addresses) {
+  distanceResultList.textContent = "";
+  distanceResult.textContent = "";
+
+  if (!addresses.length) {
+    distanceSearchStatus.textContent = "검색 결과가 없습니다. 지역명이나 도로명 주소를 확인해 주세요.";
+    return;
+  }
+
+  distanceSearchStatus.textContent = addresses.length > 1
+    ? "검색 결과 중 정확한 장소를 선택해 주세요."
+    : "검색된 장소의 직선거리를 계산했습니다.";
+
+  if (addresses.length === 1) {
+    showDistanceForAddress(addresses[0]);
+    return;
+  }
+
+  const options = document.createDocumentFragment();
+  addresses.forEach(function (address) {
+    const button = document.createElement("button");
+    button.className = "distance-result-option";
+    button.type = "button";
+    button.textContent = address.roadAddress || address.jibunAddress ||
+      address.englishAddress || "주소 검색 결과";
+    button.addEventListener("click", function () {
+      showDistanceForAddress(address);
+    });
+    options.appendChild(button);
+  });
+  distanceResultList.appendChild(options);
+}
+
+distanceSearchForm.addEventListener("submit", function (event) {
+  event.preventDefault();
+  const query = distanceSearchInput.value.trim();
+  if (!query) {
+    distanceSearchStatus.textContent = "지역명이나 주소를 입력해 주세요.";
+    distanceSearchInput.focus();
+    return;
+  }
+  distanceResultList.textContent = "";
+  distanceResult.textContent = "";
+  const normalizedQuery = normalizeDistanceQuery(query);
+  const localPlace = LOCAL_DISTANCE_PLACES.find(function (place) {
+    return place.aliases.some(function (alias) {
+      return normalizeDistanceQuery(alias) === normalizedQuery;
+    });
+  });
+  if (localPlace) {
+    distanceSearchStatus.textContent =
+      "저장된 좌표로 계산했습니다. 네이버 주소 검색은 호출하지 않았습니다.";
+    showDistanceForAddress({
+      address: localPlace.address,
+      lat: localPlace.lat,
+      lng: localPlace.lng
+    }, {
+      name: localPlace.name,
+      source: localPlace.source,
+      sourceUrl: localPlace.sourceUrl
+    });
+    return;
+  }
+  if (!window.naver || !window.naver.maps || !window.naver.maps.Service ||
+      typeof window.naver.maps.Service.geocode !== "function") {
+    distanceSearchStatus.textContent =
+      "이 장소는 로컬 검색에 없습니다. 네이버 지도 Geocoding API를 사용할 수 없습니다. 네이버 클라우드 콘솔에서 API 활성화와 Web 서비스 URL 허용 설정을 확인해 주세요.";
+    return;
+  }
+
+  distanceSearchSubmit.disabled = true;
+  distanceResultList.textContent = "";
+  distanceResult.textContent = "";
+  distanceSearchStatus.textContent = "주소를 검색하고 있습니다.";
+
+  function finishSearch() {
+    distanceSearchSubmit.disabled = false;
+  }
+
+  const cachedAddresses = geocodeCache.get(normalizedQuery);
+  if (cachedAddresses) {
+    renderAddressOptions(cachedAddresses);
+    finishSearch();
+    return;
+  }
+
+  try {
+    naver.maps.Service.geocode({ query: query }, function (status, response) {
+      finishSearch();
+      if (status !== naver.maps.Service.Status.OK) {
+        distanceSearchStatus.textContent =
+          "네이버 주소 검색에 실패했습니다. 네이버 클라우드 콘솔에서 Geocoding API 활성화, Web 서비스 URL 허용 목록, 일일 허용량을 확인해 주세요.";
+        return;
+      }
+
+      const addresses = response && response.v2 && response.v2.addresses;
+      if (!Array.isArray(addresses)) {
+        distanceSearchStatus.textContent = "주소 검색 결과를 읽을 수 없습니다. 잠시 후 다시 시도해 주세요.";
+        return;
+      }
+
+      geocodeCache.set(normalizedQuery, addresses);
+      renderAddressOptions(addresses.slice(0, 5));
+    });
+  } catch (error) {
+    finishSearch();
+    distanceSearchStatus.textContent =
+      "주소 검색 요청을 시작하지 못했습니다. 네이버 클라우드 콘솔의 Geocoding API 활성화와 Web 서비스 URL 설정, 네트워크 연결을 확인해 주세요.";
+  }
+});
+
+const projectIntroButton = document.getElementById("projectIntroButton");
+const projectIntroModal = document.getElementById("projectIntroModal");
+const closeProjectIntroButton = document.getElementById("closeProjectIntroButton");
+const welcomeScreen = document.getElementById("welcomeScreen");
+
+projectIntroButton.addEventListener("click", function () {
+  welcomeScreen.setAttribute("aria-modal", "false");
+  projectIntroModal.showModal();
+});
+closeProjectIntroButton.addEventListener("click", function () {
+  projectIntroModal.close();
+});
+projectIntroModal.addEventListener("click", function (event) {
+  if (event.target === projectIntroModal) projectIntroModal.close();
+});
+projectIntroModal.addEventListener("close", function () {
+  welcomeScreen.setAttribute("aria-modal", "true");
+  projectIntroButton.focus();
+});
+
+const projectJourney = document.querySelector(".project-journey");
+const projectJourneyTabs = Array.from(projectJourney.querySelectorAll('[role="tab"]'));
+
+function activateProjectJourneyTab(activeTab) {
+  projectJourneyTabs.forEach(function (tab) {
+    const isActive = tab === activeTab;
+    tab.setAttribute("aria-selected", String(isActive));
+    tab.tabIndex = isActive ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !isActive;
+  });
+}
+
+projectJourney.addEventListener("click", function (event) {
+  const tab = event.target.closest('[role="tab"]');
+  if (tab && projectJourney.contains(tab)) activateProjectJourneyTab(tab);
+});
+projectJourney.addEventListener("keydown", function (event) {
+  const currentTab = event.target.closest('[role="tab"]');
+  if (!currentTab) return;
+
+  const currentIndex = projectJourneyTabs.indexOf(currentTab);
+  let nextIndex = currentIndex;
+  if (event.key === "ArrowRight") nextIndex = (currentIndex + 1) % projectJourneyTabs.length;
+  else if (event.key === "ArrowLeft") {
+    nextIndex = (currentIndex - 1 + projectJourneyTabs.length) % projectJourneyTabs.length;
+  } else if (event.key === "Home") nextIndex = 0;
+  else if (event.key === "End") nextIndex = projectJourneyTabs.length - 1;
+  else return;
+
+  event.preventDefault();
+  const nextTab = projectJourneyTabs[nextIndex];
+  activateProjectJourneyTab(nextTab);
+  nextTab.focus();
+});
+
+document.getElementById("enterArchiveButton").addEventListener("click", function () {
+  if (welcomeScreen.classList.contains("is-exiting")) return;
+
+  function finishEntry() {
+    welcomeScreen.hidden = true;
+    document.getElementById("archiveApp").inert = false;
+    document.getElementById("archiveApp").removeAttribute("aria-hidden");
+    document.querySelector('.filter-btn[data-filter="all"]').focus();
+  }
+
+  const reduceMotion = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) {
+    finishEntry();
+    return;
+  }
+
+  function handleExitTransition(event) {
+    if (event.target !== welcomeScreen || event.propertyName !== "opacity") return;
+    welcomeScreen.removeEventListener("transitionend", handleExitTransition);
+    window.clearTimeout(exitFallback);
+    finishEntry();
+  }
+
+  welcomeScreen.classList.add("is-exiting");
+  welcomeScreen.addEventListener("transitionend", handleExitTransition);
+  const exitFallback = window.setTimeout(function () {
+    welcomeScreen.removeEventListener("transitionend", handleExitTransition);
+    finishEntry();
+  }, 800);
+});
+
+document.querySelectorAll(".filter-btn").forEach(function (button) {
+  button.addEventListener("click", function () { applyFilter(button.dataset.filter); });
+});
+renderChips(YEONGJONG_SPOTS);
+renderDetailPanel(YEONGJONG_SPOTS[0]);
+
+const mapScript = document.createElement("script");
+mapScript.src = "https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=kercakaokm&submodules=geocoder";
+mapScript.async = true;
+mapScript.onload = initNaverMap;
+mapScript.onerror = function () {
+  showMapError("네이버 지도 API 스크립트를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+};
+document.head.appendChild(mapScript);
+</script>
+</body>
+</html>
